@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Video oynatici: Pi'deki Android icin kendi oynaticimiz.
+     Amac: medya oturumunu (baslik, sure, konum, kapak) eksiksiz yayinlamak,
+     boylece Tesla karti / tablet cubugu ve sarma iki yonde de esit kalir.
+     XPlayer video modunda oturumu bos biraktigi icin bu mumkun degildi. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.teslaandroid.oynatici"
+    android:versionCode="7"
+    android:versionName="1.6">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <!-- Karttaki videolari listelemek ve oynatmak icin. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+
+    <application
+        android:label="Video Oynatıcı"
+        android:icon="@android:drawable/ic_media_play"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="Video Oynatıcı">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".FolderActivity"
+            android:exported="false" />
+
+        <!-- Dosya yoneticisinden "birlikte ac" ile de acilabilir. -->
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density"
+            android:label="Video Oynatıcı">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

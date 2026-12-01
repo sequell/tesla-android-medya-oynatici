@@ -1,0 +1,4 @@
+build/
+# Signing keys stay on the machine that builds the releases.
+*.keystore
+*.jks
