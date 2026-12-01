@@ -12,7 +12,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 - **Hafıza:** her videonun kaldığı yer 5 saniyede bir ve her duraklatmada kaydedilir. Son liste, listedeki yer, karışık sıra ve o turda çalınanlar da saklanır. Ana ekrandaki **Devam et** kartı tek dokunuşla kaldığın yerden sürdürür.
 - **Oynatma:** oynat/duraklat, ±10 sn, önceki/sonraki ve sarma çubuğu. Tuşlar araç ekranında rahat dokunulacak büyüklükte, beyaz çizim ikonlar. Hız 0,5x ile 2x arasında.
 - **Dokunma hareketleri:**
-  - Yatay kaydırma ile sarma: hedef süre ekranda görünür, parmağı bırakınca oraya gider.
+  - Yatay kaydırma ile sarma: hedef süre, atlama miktarı ve videonun bitmesine kalan süre görünür; parmağı bırakınca oraya gider.
   - Dikey kaydırma ile ses.
   - Kenarlara çift dokunuş ±10 sn sarar, ortaya çift dokunuş oynatır/duraklatır.
   - Kilit tuşu dokunuşları kapatır.
@@ -21,7 +21,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
   - **Tekrar:** Kapalı / Liste / Tek.
   - **Baş/son 10 sn atla.**
   - **Mix geçiş:** iki oynatıcıyla 4 saniyelik görüntü ve ses geçişi yapar.
-- **Tam ekran:** Android çubukları ve kontroller gizlenir; sağ alttaki ikon tam ekrandan çıkarır.
+- **Tam ekran:** Android çubukları ve kontroller gizlenir; ekrana dokununca kontroller videonun üstünde açılır, sağ alttaki ikon tam ekrandan çıkarır.
 - **Süre okuma:** parçalı (fragmented) MP4 dosyalarında MediaStore süreyi 0 gösterir. Oynatıcı bu süreyi dosyanın kendisinden okur (ör. YouTube indirmeleri).
 - **Odak:** başka bir çalar başlarsa oynatıcı kendini duraklatır.
 

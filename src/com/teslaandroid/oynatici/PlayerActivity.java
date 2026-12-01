@@ -100,6 +100,7 @@ public class PlayerActivity extends Activity {
   private LinearLayout controls, panel, middle;
   private int middleWidth;   // root width the middle buttons were last sized for
   private Icon playButton;
+  private Icon fullButton;  // bottom bar: enter, or leave while in full screen
   private Icon exitFull;     // the only control left on the picture in full screen
   private boolean fullscreen;
   private TextView title, counter, timeNow, timeTotal, flash, speedButton, lockPill;
@@ -1066,9 +1067,9 @@ public class PlayerActivity extends Activity {
     bottom.addView(timeTotal);
     speedButton = pill(speedLabel(), v -> cycleSpeed());
     bottom.addView(speedButton);
-    Icon full = new Icon(this, Icon.FULLSCREEN, 0.5f);
-    full.setOnClickListener(v -> setFullscreen(true));
-    bottom.addView(full, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
+    fullButton = new Icon(this, Icon.FULLSCREEN, 0.5f);
+    fullButton.setOnClickListener(v -> setFullscreen(!fullscreen));
+    bottom.addView(fullButton, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
     controls.addView(bottom, new LinearLayout.LayoutParams(-1, -2));
 
     root.addView(controls, new FrameLayout.LayoutParams(-1, -1));
@@ -1098,7 +1099,6 @@ public class PlayerActivity extends Activity {
       @Override public boolean onDown(MotionEvent e) { return true; }
 
       @Override public boolean onSingleTapConfirmed(MotionEvent e) {
-        if (fullscreen) return true;   // stays clean; the corner icon leaves it
         if (controls.getVisibility() == View.VISIBLE) hideControls();
         else showControls();
         return true;
@@ -1293,7 +1293,9 @@ public class PlayerActivity extends Activity {
     seek.setProgress((int) target);
     timeNow.setText(Ui.clock(target));
     long diff = target - dragBase;
-    showFlash(Ui.clock(target) + "\n" + (diff < 0 ? "−" : "+") + Ui.clock(Math.abs(diff)), 0);
+    // Target, the jump, and what is left of the video from there.
+    showFlash(Ui.clock(target) + "\n" + (diff < 0 ? "−" : "+") + Ui.clock(Math.abs(diff))
+        + "\nKalan " + Ui.clock(d - target), 0);
   }
 
   /** 70 % of the screen height covers the whole volume range. */
@@ -1327,11 +1329,13 @@ public class PlayerActivity extends Activity {
 
   /**
    * Full screen hides Android's bars and this player's controls; only the
-   * exit icon stays, bottom right. Leaving it brings everything back as
-   * before. Gestures (drag to seek, volume, double tap) keep working.
+   * exit icon stays, bottom right. A tap shows the controls over the picture
+   * (bars stay hidden) and the exit icon makes room for them. Leaving full
+   * screen brings everything back as before.
    */
   private void setFullscreen(boolean on) {
     fullscreen = on;
+    fullButton.setKind(on ? Icon.EXIT_FULLSCREEN : Icon.FULLSCREEN);
     if (on) {
       closePanel();
       ui.removeCallbacks(hide);
@@ -1524,14 +1528,18 @@ public class PlayerActivity extends Activity {
   private final Runnable hide = this::hideControls;
 
   private void showControls() {
-    if (locked || panelOpen || fullscreen) return;
+    if (locked || panelOpen) return;
+    // In full screen a tap brings the controls over the picture too; Android's
+    // bars stay hidden, and the bottom bar's own button leaves full screen.
     controls.setVisibility(View.VISIBLE);
+    exitFull.setVisibility(View.GONE);
     scheduleHide();
   }
 
   private void hideControls() {
     if (dragging) return;
     controls.setVisibility(View.GONE);
+    if (fullscreen && !locked && !panelOpen) exitFull.setVisibility(View.VISIBLE);
     immersive();
   }
 
