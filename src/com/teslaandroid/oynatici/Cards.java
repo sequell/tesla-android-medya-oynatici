@@ -251,6 +251,14 @@ final class Cards {
       bar.addView(b);
     }
     bar.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
+    // The colour theme, on its own screen.
+    TextView theme = Ui.text(a, "🎨  Tema", 14, Ui.ACCENT, true);
+    theme.setPadding(Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 14), Ui.dp(a, 8));
+    Ui.rounded(theme, Ui.CARD, 18);
+    theme.setOnClickListener(v -> a.startActivity(new android.content.Intent(a, TemaActivity.class)));
+    LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
+    tlp.setMargins(0, 0, Ui.dp(a, 8), 0);
+    bar.addView(theme, tlp);
     TextView size = Ui.text(a, "", 14, Ui.ACCENT, true);
     size.setPadding(Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 14), Ui.dp(a, 8));
     Ui.rounded(size, Ui.CARD, 18);

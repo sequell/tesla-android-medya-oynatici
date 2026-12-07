@@ -61,6 +61,9 @@ public class MainActivity extends Activity {
     }
   };
 
+  /** The theme this screen was built with; a newer one builds it again (see onResume). */
+  private int themeSeen = Ui.themeVersion;
+
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
     getWindow().setStatusBarColor(Ui.SURFACE);
@@ -359,6 +362,10 @@ public class MainActivity extends Activity {
 
   @Override protected void onResume() {
     super.onResume();
+    if (themeSeen != Ui.themeVersion) {
+      recreate();
+      return;
+    }
     mini.start();
     load();
   }

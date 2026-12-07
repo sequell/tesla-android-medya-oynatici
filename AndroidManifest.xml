@@ -5,8 +5,8 @@
      XPlayer video modunda oturumu bos biraktigi icin bu mumkun degildi. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.teslaandroid.oynatici"
-    android:versionCode="10"
-    android:versionName="2.1">
+    android:versionCode="11"
+    android:versionName="2.2">
 
     <!-- Pi: Android 14. Android 10 de desteklenir (test tableti). -->
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
@@ -28,6 +28,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application
+        android:name=".Uygulama"
         android:label="Medya Oynatıcı"
         android:icon="@android:drawable/ic_media_play"
         android:allowBackup="false"
@@ -83,6 +84,11 @@
                 <data android:scheme="file" android:mimeType="audio/*" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".TemaActivity"
+            android:exported="false"
+            android:label="Tema" />
 
         <activity
             android:name=".EqActivity"

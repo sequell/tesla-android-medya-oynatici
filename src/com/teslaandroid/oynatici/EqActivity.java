@@ -184,7 +184,7 @@ public class EqActivity extends Activity {
     presetList.setModal(true);
     android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
     bg.setColor(Ui.CARD);
-    bg.setCornerRadius(Ui.dp(this, 14));
+    bg.setCornerRadius(Ui.dp(this, 14) * Ui.CORNER);
     presetList.setBackgroundDrawable(bg);
     presetList.setAdapter(new BaseAdapter() {
       @Override public int getCount() { return items.length; }

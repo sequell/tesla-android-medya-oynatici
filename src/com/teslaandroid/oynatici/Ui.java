@@ -12,12 +12,19 @@ import android.widget.TextView;
 final class Ui {
   private Ui() {}
 
-  // Dark slate with a teal accent; deliberately our own palette.
-  static final int BG = Color.parseColor("#0E1116");
-  static final int SURFACE = Color.parseColor("#171C24");
-  static final int CARD = Color.parseColor("#202734");
-  static final int ACCENT = Color.parseColor("#14B8A6");
-  static final int ACCENT_DIM = Color.parseColor("#0F766E");
+  // The theme's colours (see Tema): set from the saved choice when the app
+  // starts and when the user changes them; the values here are the default.
+  static int BG = Color.parseColor("#0E1116");
+  static int SURFACE = Color.parseColor("#171C24");
+  static int CARD = Color.parseColor("#202734");
+  static int ACCENT = Color.parseColor("#14B8A6");
+  static int ACCENT_DIM = Color.parseColor("#0F766E");
+  /** The transport icons (play, pause, previous, next). */
+  static int ICON = Color.parseColor("#ECEFF4");
+  /** How much of every element's own corner rounding is kept (0 = square). */
+  static float CORNER = 1f;
+  /** Raised on every theme change; a screen built under an older one builds itself again. */
+  static int themeVersion;
   static final int TEXT = Color.parseColor("#ECEFF4");
   static final int SUBTEXT = Color.parseColor("#9AA4B2");
   static final int OVERLAY = Color.parseColor("#B3000000");
@@ -45,8 +52,13 @@ final class Ui {
   static void rounded(View v, int color, float radiusDp) {
     GradientDrawable d = new GradientDrawable();
     d.setColor(color);
-    d.setCornerRadius(dp(v.getContext(), radiusDp));
+    d.setCornerRadius(dp(v.getContext(), radiusDp * CORNER));
     v.setBackground(d);
+  }
+
+  /** The panels over the picture: the bar colour, a little see-through. */
+  static int panel() {
+    return 0xF2000000 | (SURFACE & 0x00FFFFFF);
   }
 
   /** "1:02:03" or "3:07"; "--:--" when unknown. */

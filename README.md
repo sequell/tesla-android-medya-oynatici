@@ -6,7 +6,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 
 > Tesla, Inc. veya Tesla Android projesiyle resmî bir bağı yoktur.
 
-> **Video Oynatıcı'nın güncel sürümüdür.** Önceki sürüm (yalnızca video, 1.7) [tesla-android-video-oynatici](https://github.com/sequell/tesla-android-video-oynatici) deposunda olduğu gibi duruyor. Medya Oynatıcı 2.1 ona müzik tarafını, ortak ekolayzırı ve dosya yönetimini ekler. Hazır APK: [Releases](../../releases).
+> **Video Oynatıcı'nın güncel sürümüdür.** Önceki sürüm (yalnızca video, 1.7) [tesla-android-video-oynatici](https://github.com/sequell/tesla-android-video-oynatici) deposunda olduğu gibi duruyor. Medya Oynatıcı 2.x ona müzik tarafını, ortak ekolayzırı, dosya yönetimini ve renk temalarını ekler. Hazır APK: [Releases](../../releases).
 
 ## Özellikler
 
@@ -75,6 +75,15 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 - **Hz bantları** dikey sürgülerdir: ortada 0, yukarı artı, aşağı eksi; her bandın değeri dB olarak üstünde yazar.
 - Ayarlar saklanır.
 
+### Tema
+
+- Üst çubuktaki **🎨 Tema** düğmesi tema ekranını açar.
+- **Hazır temalar:** Turkuaz (varsayılan), Okyanus, Mor, Gün batımı, Yakut, Orman, Gece (tam siyah), Grafit.
+- **Renkler tek tek:** vurgu rengi (seçili yazılar, ilerleme çizgisi), buton rengi (büyük düğmeler, etkin sekme), tuş rengi (oynat, duraklat, önceki, sonraki, ±10), arka plan, üst çubuk ve paneller, kartlar.
+- **Köşeler:** Keskin / Az / Normal / Yuvarlak.
+- Yandaki önizleme her değişikliği anında gösterir; **Varsayılana dön** ilk temaya döndürür. Seçim saklanır, açık ekranlar geri dönüldüğünde yeni renklerle yeniden çizilir.
+- Arka plan seçenekleri koyu tonlardır (yazılar açık renk). Frekans çubuklarının ve silme düğmelerinin renkleri sabittir.
+
 ## Gereksinimler
 
 - Android 10 (API 29) veya üstü; Tesla Android Pi üzerinde Android 14
@@ -119,13 +128,14 @@ sh build.sh kur                                 # derler ve adb ile kurar
 | `VideoStore.java`, `MusicStore.java` | MediaStore sorguları |
 | `Mp4Duration.java` | MP4 süresi: `mvhd` ve parçalı dosyalar için `moof`/`tfdt`/`trun` |
 | `Thumbs.java` | Küçük resimler ve albüm kapakları (arka planda, bellek önbellekli) |
+| `Tema.java`, `TemaActivity.java`, `Uygulama.java` | Renk teması: hazır temalar, renk seçenekleri, köşeler, tema ekranı; açılışta kayıtlı temayı yükler |
 | `Cards.java`, `Icon.java`, `Ui.java` | Kartlar ve liste satırları, Görünüm düğmesi, ikonlar, renkler ve kalıcı ayarlar |
 
 ---
 
 ## English
 
-The current version of [Video Oynatıcı](https://github.com/sequell/tesla-android-video-oynatici) (video only, 1.7), now with music, a shared equalizer and file management. A ready-made APK is under [Releases](../../releases).
+The current version of [Video Oynatıcı](https://github.com/sequell/tesla-android-video-oynatici) (video only, 1.7), now with music, a shared equalizer, file management and colour themes. A ready-made APK is under [Releases](../../releases).
 
 An open-source Android video and music player for [Tesla Android](https://teslaandroid.com) on a Raspberry Pi, built for use on the car's screen. It publishes a complete media session (title, duration, position, playback state, artwork), so the car's media card and other controllers stay in sync and can play, pause, seek and skip.
 
@@ -144,6 +154,7 @@ Features:
 - Rename and delete songs and videos (with confirmation); delete chosen folders
 - Right-edge list panel (a third of the screen): reshuffle on every press, repeat, cross-fade, intro/outro skip, silence skip, and played songs kept until cleared
 - One equalizer shared by music and video: on/off (everything locked while off), presets from a drop-down list, bass and treble, vertical per-band sliders with zero in the middle
+- Colour themes: ready-made themes, or pick the accent, button, key, background, bar and card colours one by one, and the corners (sharp to round), with a live preview
 - Bottom strips: the last video on the video tab, the last song on the music tab; while music plays on the video tab, "last played" and "now playing" side by side, with three bouncing bars on the cover
 - One media session shared with the video side: only one of them plays at a time
 

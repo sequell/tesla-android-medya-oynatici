@@ -53,10 +53,11 @@ final class Thumbs {
   }
 
   private static Bitmap note;
+  private static int noteTheme = -1;   // the theme it was drawn in
 
-  /** The stand-in for a song without a cover: a white note on the accent. */
+  /** The stand-in for a song without a cover: a white note on the button colour. */
   static synchronized Bitmap note() {
-    if (note != null) return note;
+    if (note != null && noteTheme == Ui.themeVersion) return note;
     Bitmap b = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
     android.graphics.Canvas c = new android.graphics.Canvas(b);
     c.drawColor(Ui.ACCENT_DIM);
@@ -67,6 +68,7 @@ final class Thumbs {
     android.graphics.Paint.FontMetrics m = p.getFontMetrics();
     c.drawText("♪", 128, 128 - (m.ascent + m.descent) / 2, p);
     note = b;
+    noteTheme = Ui.themeVersion;
     return b;
   }
 

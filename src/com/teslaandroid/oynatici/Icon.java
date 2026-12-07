@@ -26,9 +26,9 @@ final class Icon extends View {
     super(c);
     this.kind = kind;
     this.scale = scale;
-    paint.setColor(Ui.TEXT);
+    paint.setColor(Ui.ICON);
     paint.setStyle(Paint.Style.FILL);
-    line.setColor(Ui.TEXT);
+    line.setColor(Ui.ICON);
     line.setStyle(Paint.Style.STROKE);
     line.setStrokeCap(Paint.Cap.ROUND);
     line.setStrokeJoin(Paint.Join.ROUND);

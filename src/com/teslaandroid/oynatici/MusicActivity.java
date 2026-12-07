@@ -47,6 +47,9 @@ public class MusicActivity extends Activity implements MusicService.Listener {
   private long shownSong = Long.MIN_VALUE;
   private android.graphics.Bitmap shownCover;
 
+  /** The theme this screen was built with; a newer one builds it again (see onResume). */
+  private int themeSeen = Ui.themeVersion;
+
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
     getWindow().setStatusBarColor(Ui.BG);
@@ -77,6 +80,10 @@ public class MusicActivity extends Activity implements MusicService.Listener {
 
   @Override protected void onResume() {
     super.onResume();
+    if (themeSeen != Ui.themeVersion) {
+      recreate();
+      return;
+    }
     MusicService.listen(this);
     onMusicChanged();
     ui.post(ticker);
@@ -415,7 +422,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
   }
 
   private TextView skip(String label, View.OnClickListener click) {
-    TextView t = Ui.text(this, label, 32, Ui.TEXT, true);
+    TextView t = Ui.text(this, label, 32, Ui.ICON, true);   // a key, like the icons
     t.setGravity(Gravity.CENTER);
     t.setBackground(new android.graphics.drawable.RippleDrawable(
         android.content.res.ColorStateList.valueOf(0x40FFFFFF), null,
@@ -580,7 +587,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
   private void buildPanel() {
     panel = new LinearLayout(this);
     panel.setOrientation(LinearLayout.VERTICAL);
-    panel.setBackgroundColor(0xF2171C24);
+    panel.setBackgroundColor(Ui.panel());
     panel.setClickable(true);   // touches on the panel stay on the panel
     int p = Ui.dp(this, 12);
     panel.setPadding(p, p, p, 0);

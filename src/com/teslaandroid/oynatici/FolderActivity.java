@@ -69,6 +69,9 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     return h.root;
   }
 
+  /** The theme this screen was built with; a newer one builds it again (see onResume). */
+  private int themeSeen = Ui.themeVersion;
+
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
     getWindow().setStatusBarColor(Ui.SURFACE);
@@ -132,6 +135,10 @@ public class FolderActivity extends Activity implements MusicService.Listener {
 
   @Override protected void onResume() {
     super.onResume();
+    if (themeSeen != Ui.themeVersion) {
+      recreate();
+      return;
+    }
     mini.start();
     MusicService.listen(this);
     // Positions change while playing; the bars are refreshed on return.

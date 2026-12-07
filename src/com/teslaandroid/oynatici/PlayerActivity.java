@@ -1164,7 +1164,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
   /** The −10 / +10 buttons: text in the same 104 dp round touch area. */
   private TextView button(String label, View.OnClickListener click) {
-    TextView b = Ui.text(this, label, 34, Ui.TEXT, true);
+    TextView b = Ui.text(this, label, 34, Ui.ICON, true);   // a key, like the icons
     b.setGravity(Gravity.CENTER);
     b.setBackground(new android.graphics.drawable.RippleDrawable(
         android.content.res.ColorStateList.valueOf(0x40FFFFFF), null,
@@ -1396,7 +1396,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
   private void buildPanel() {
     panel = new LinearLayout(this);
     panel.setOrientation(LinearLayout.VERTICAL);
-    panel.setBackgroundColor(0xF2171C24);
+    panel.setBackgroundColor(Ui.panel());
     panel.setClickable(true);   // touches on the panel stay on the panel
     int p = Ui.dp(this, 12);
     panel.setPadding(p, p, p, 0);
