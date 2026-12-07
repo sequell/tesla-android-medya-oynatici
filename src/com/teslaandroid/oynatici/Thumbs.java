@@ -11,7 +11,7 @@ import android.widget.ImageView;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Loads video thumbnails off the UI thread and keeps them in memory. */
+/** Loads video thumbnails and album covers off the UI thread and keeps them in memory. */
 final class Thumbs {
   private Thumbs() {}
 
@@ -22,6 +22,10 @@ final class Thumbs {
         @Override protected int sizeOf(Long key, Bitmap b) { return b.getByteCount(); }
       };
 
+  // Songs known to have no cover: not searched again on every scroll.
+  private static final java.util.Set<Long> NO_COVER =
+      java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+
   /** Shows the thumbnail of `v` in `view`; a recycled view is not overwritten. */
   static void load(Context c, VideoStore.Video v, ImageView view) {
     view.setTag(v.id);
@@ -30,11 +34,17 @@ final class Thumbs {
       view.setImageBitmap(hit);
       return;
     }
-    view.setImageDrawable(null);
+    // A song without a cover keeps the note; a video stays dark until its frame.
+    if (v.audio) view.setImageBitmap(note());
+    else view.setImageDrawable(null);
+    if (v.audio && NO_COVER.contains(v.id)) return;
     final Context app = c.getApplicationContext();
     POOL.execute(() -> {
       Bitmap b = make(app, v, 512);
-      if (b == null) return;
+      if (b == null) {
+        if (v.audio) NO_COVER.add(v.id);
+        return;
+      }
       CACHE.put(v.id, b);
       MAIN.post(() -> {
         if (Long.valueOf(v.id).equals(view.getTag())) view.setImageBitmap(b);
@@ -42,10 +52,29 @@ final class Thumbs {
     });
   }
 
-  /** Synchronous; also used for the media session cover. */
+  private static Bitmap note;
+
+  /** The stand-in for a song without a cover: a white note on the accent. */
+  static synchronized Bitmap note() {
+    if (note != null) return note;
+    Bitmap b = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
+    android.graphics.Canvas c = new android.graphics.Canvas(b);
+    c.drawColor(Ui.ACCENT_DIM);
+    android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    p.setColor(Ui.TEXT);
+    p.setTextSize(150);
+    p.setTextAlign(android.graphics.Paint.Align.CENTER);
+    android.graphics.Paint.FontMetrics m = p.getFontMetrics();
+    c.drawText("♪", 128, 128 - (m.ascent + m.descent) / 2, p);
+    note = b;
+    return b;
+  }
+
+  /** Synchronous; also used for the media session cover. Null: a song without a cover. */
   static Bitmap make(Context c, VideoStore.Video v, int edge) {
     Bitmap hit = CACHE.get(v.id);
     if (hit != null) return hit;
+    if (v.audio) return cover(c, v, edge);
     try {
       return c.getContentResolver().loadThumbnail(v.uri(), new Size(edge, edge * 9 / 16), null);
     } catch (Exception ignored) {
@@ -58,6 +87,33 @@ final class Thumbs {
       Bitmap frame = r.getScaledFrameAtTime(at, MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
           edge, edge * 9 / 16);
       return frame;
+    } catch (Exception e) {
+      return null;
+    } finally {
+      try { r.release(); } catch (Exception ignored) { }
+    }
+  }
+
+  /** The song's own picture: the provider's thumbnail, else the file's embedded art. */
+  private static Bitmap cover(Context c, VideoStore.Video v, int edge) {
+    try {
+      return c.getContentResolver().loadThumbnail(v.uri(), new Size(edge, edge), null);
+    } catch (Exception ignored) {
+      // no cover known to the provider
+    }
+    MediaMetadataRetriever r = new MediaMetadataRetriever();
+    try {
+      r.setDataSource(c, v.uri());
+      byte[] art = r.getEmbeddedPicture();
+      if (art == null) return null;
+      android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+      o.inJustDecodeBounds = true;
+      android.graphics.BitmapFactory.decodeByteArray(art, 0, art.length, o);
+      int sample = 1;
+      while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= edge) sample *= 2;
+      o = new android.graphics.BitmapFactory.Options();
+      o.inSampleSize = sample;
+      return android.graphics.BitmapFactory.decodeByteArray(art, 0, art.length, o);
     } catch (Exception e) {
       return null;
     } finally {

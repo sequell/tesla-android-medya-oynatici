@@ -37,7 +37,7 @@ rm -rf build && mkdir -p build/classes build/dex
 # 2) Java -> class -> dex
 javac -source 11 -target 11 -Xlint:-options -Werror -encoding UTF-8 \
   -cp "$JAR" -d build/classes $(find src -name '*.java')
-"$D8" --min-api 34 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
+"$D8" --min-api 29 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
 
 # 3) dex'i ekle, hizala, imzala
 (cd build/dex && jar -u -M -f ../base.apk classes.dex)

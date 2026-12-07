@@ -1,28 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Video oynatici: Pi'deki Android icin kendi oynaticimiz.
+<!-- Medya oynatici (video + muzik): Pi'deki Android icin kendi oynaticimiz.
      Amac: medya oturumunu (baslik, sure, konum, kapak) eksiksiz yayinlamak,
      boylece Tesla karti / tablet cubugu ve sarma iki yonde de esit kalir.
      XPlayer video modunda oturumu bos biraktigi icin bu mumkun degildi. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.teslaandroid.oynatici"
-    android:versionCode="8"
-    android:versionName="1.7">
+    android:versionCode="10"
+    android:versionName="2.1">
 
-    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+    <!-- Pi: Android 14. Android 10 de desteklenir (test tableti). -->
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
 
-    <!-- Karttaki videolari listelemek ve oynatmak icin. -->
+    <!-- Karttaki videolari ve sarkilari listelemek ve oynatmak icin. -->
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Android 12 ve oncesi: tum medya dosyalari icin tek izin. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Sarkiyi / videoyu silmek ve adini degistirmek icin (dosyalar kartta,
+         baska uygulamalarin): "Tum dosyalara erisim". -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- Muzik ekran kapaninca da calsin diye on plan hizmeti. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Ekolayzir icin. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application
-        android:label="Video Oynatıcı"
+        android:label="Medya Oynatıcı"
         android:icon="@android:drawable/ic_media_play"
         android:allowBackup="false"
+        android:requestLegacyExternalStorage="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="Video Oynatıcı">
+            android:label="Medya Oynatıcı">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -51,5 +66,32 @@
                 <data android:scheme="file" android:mimeType="video/*" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".MusicActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:label="Müzik">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="audio/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".EqActivity"
+            android:exported="false"
+            android:label="Ekolayzır" />
+
+        <service
+            android:name=".MusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>

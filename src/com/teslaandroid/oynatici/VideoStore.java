@@ -13,12 +13,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Videos on the device, from MediaStore. */
+/** Videos and songs on the device, from MediaStore. */
 final class VideoStore {
   private VideoStore() {}
 
+  /** One file: a video, or a song when `audio` is set (the name is historical). */
   static final class Video {
     long id;
+    boolean audio;
+    String artist = "";  // songs only
+    String album = "";   // songs only
     String title;      // file name without extension
     String path;       // may be null for content without a file
     long duration;     // ms, 0 when MediaStore does not know it
@@ -27,8 +31,12 @@ final class VideoStore {
     long bucket;
     long modified;
 
+    Uri raw;             // a file opened from another app that MediaStore does not know
+
     Uri uri() {
-      return ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id);
+      if (id < 0 && raw != null) return raw;
+      return ContentUris.withAppendedId(audio ? MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+          : MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id);
     }
   }
 

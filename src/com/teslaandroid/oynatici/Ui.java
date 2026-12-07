@@ -22,9 +22,11 @@ final class Ui {
   static final int SUBTEXT = Color.parseColor("#9AA4B2");
   static final int OVERLAY = Color.parseColor("#B3000000");
 
-  /** Thumbnail widths in dp for the three sizes (small, medium, large). */
+  /** Thumbnail widths in dp for the three sizes (small, medium, large); then the list. */
   static final int[] THUMB_DP = {150, 210, 300};
-  static final String[] THUMB_LABEL = {"Küçük", "Orta", "Büyük"};
+  static final String[] THUMB_LABEL = {"Küçük", "Orta", "Büyük", "Liste"};
+  /** The fourth view: one row per folder or video, picture on the left. */
+  static final int LIST = 3;
 
   static int dp(Context c, float v) {
     return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
@@ -75,7 +77,11 @@ final class Ui {
 
   static int thumbSize(Context c) {
     int v = prefs(c).getInt("kucuk_resim", 1);
-    return v < 0 || v >= THUMB_DP.length ? 1 : v;
+    return v < 0 || v > LIST ? 1 : v;
+  }
+
+  static boolean listView(Context c) {
+    return thumbSize(c) == LIST;
   }
 
   static void setThumbSize(Context c, int v) {
@@ -127,24 +133,37 @@ final class Ui {
 
   /** The last playlist: ids in order, the index playing, the folder name. */
   static void saveSession(Context c, long[] ids, int index, String name) {
+    saveSession(c, "", ids, index, name);
+  }
+
+  // The music player keeps its own last list under the same keys with "m_"
+  // in front (MUSIC), so the video and the music "Devam et" cards never mix.
+  static final String MUSIC = "m_";
+
+  static void saveSession(Context c, String p, long[] ids, int index, String name) {
     StringBuilder b = new StringBuilder();
     for (long id : ids) {
       if (b.length() > 0) b.append(',');
       b.append(id);
     }
-    prefs(c).edit().putString("son_liste", b.toString()).putInt("son_sira", index)
-        .putString("son_ad", name == null ? "" : name).commit();
+    prefs(c).edit().putString(p + "son_liste", b.toString()).putInt(p + "son_sira", index)
+        .putString(p + "son_ad", name == null ? "" : name).commit();
   }
 
   static long[] lastIds(Context c) {
-    String s = prefs(c).getString("son_liste", "");
+    return lastIds(c, "");
+  }
+
+  static long[] lastIds(Context c, String p) {
+    String s = prefs(c).getString(p + "son_liste", "");
     if (s.isEmpty()) return new long[0];
     String[] parts = s.split(",");
     long[] ids = new long[parts.length];
     int n = 0;
-    for (String p : parts) {
+    for (String part : parts) {
       try {
-        ids[n++] = Long.parseLong(p);
+        ids[n] = Long.parseLong(part);
+        n++;
       } catch (NumberFormatException ignored) {
         // a damaged entry is skipped
       }
@@ -158,8 +177,13 @@ final class Ui {
    * came back as "1 / 462" (2 Dec 2026).
    */
   static void saveOrder(Context c, int[] order, int pos, java.util.Collection<Integer> played) {
-    prefs(c).edit().putString("son_dizi", csv(order)).putInt("son_dizi_sira", pos)
-        .putString("son_calinan", csv(played.stream().mapToInt(Integer::intValue).toArray()))
+    saveOrder(c, "", order, pos, played);
+  }
+
+  static void saveOrder(Context c, String p, int[] order, int pos,
+      java.util.Collection<Integer> played) {
+    prefs(c).edit().putString(p + "son_dizi", csv(order)).putInt(p + "son_dizi_sira", pos)
+        .putString(p + "son_calinan", csv(played.stream().mapToInt(Integer::intValue).toArray()))
         .commit();
   }
 
@@ -173,12 +197,20 @@ final class Ui {
   }
 
   static int[] lastOrder(Context c) {
-    return ints(prefs(c).getString("son_dizi", ""));
+    return lastOrder(c, "");
+  }
+
+  static int[] lastOrder(Context c, String p) {
+    return ints(prefs(c).getString(p + "son_dizi", ""));
   }
 
   /** Playlist indexes played in this round, in the order they were played. */
   static int[] lastPlayed(Context c) {
-    return ints(prefs(c).getString("son_calinan", ""));
+    return lastPlayed(c, "");
+  }
+
+  static int[] lastPlayed(Context c, String p) {
+    return ints(prefs(c).getString(p + "son_calinan", ""));
   }
 
   private static int[] ints(String s) {
@@ -194,14 +226,48 @@ final class Ui {
   }
 
   static int lastOrderPos(Context c) {
-    return prefs(c).getInt("son_dizi_sira", -1);
+    return lastOrderPos(c, "");
+  }
+
+  static int lastOrderPos(Context c, String p) {
+    return prefs(c).getInt(p + "son_dizi_sira", -1);
   }
 
   static int lastIndex(Context c) {
-    return prefs(c).getInt("son_sira", 0);
+    return lastIndex(c, "");
+  }
+
+  static int lastIndex(Context c, String p) {
+    return prefs(c).getInt(p + "son_sira", 0);
   }
 
   static String lastName(Context c) {
-    return prefs(c).getString("son_ad", "");
+    return lastName(c, "");
+  }
+
+  static String lastName(Context c, String p) {
+    return prefs(c).getString(p + "son_ad", "");
+  }
+
+  /** Which side the opening screen shows: false videos, true music. */
+  static boolean musicMode(Context c) {
+    return prefs(c).getBoolean("mod_muzik", false);
+  }
+
+  static void setMusicMode(Context c, boolean on) {
+    prefs(c).edit().putBoolean("mod_muzik", on).apply();
+  }
+
+  /**
+   * Where the current song of the last music list stopped. Only one position
+   * is kept for music: a song is short, and per-song positions would make
+   * every song of an album start in the middle the next time round.
+   */
+  static long songPosition(Context c, long id) {
+    return prefs(c).getLong(MUSIC + "konum_id", -1) == id ? prefs(c).getLong(MUSIC + "konum", 0) : 0;
+  }
+
+  static void saveSongPosition(Context c, long id, long ms) {
+    prefs(c).edit().putLong(MUSIC + "konum_id", id).putLong(MUSIC + "konum", Math.max(0, ms)).commit();
   }
 }

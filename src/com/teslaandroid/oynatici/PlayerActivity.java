@@ -52,7 +52,7 @@ import java.util.Random;
  * the next one is prepared on the idle deck, then both play while the picture
  * and the sound cross-fade. Without mix only one deck is in use.
  */
-public class PlayerActivity extends Activity {
+public class PlayerActivity extends Activity implements Oturum.Owner {
   private static final long SKIP_MS = 10_000;
   private static final long HIDE_AFTER_MS = 3500;
   private static final long EDGE_MS = 10_000;           // intro / outro skipped
@@ -116,6 +116,20 @@ public class PlayerActivity extends Activity {
   private AudioManager audio;
   private AudioFocusRequest focus;
   private Bitmap cover;
+  private int audioSession;   // both players share it, so one equalizer covers the mix
+  private Ekolayzir eq;       // the same settings as the music's
+  private boolean toEq;       // gone to the equalizer: keep playing, so a change is heard
+  private static java.lang.ref.WeakReference<PlayerActivity> atEq;
+
+  /** The equalizer screen was left for somewhere else, not back here: the video pauses as usual. */
+  static void eqLeftElsewhere() {
+    PlayerActivity p = atEq == null ? null : atEq.get();
+    atEq = null;
+    if (p == null || !p.toEq || p.isDestroyed()) return;
+    p.toEq = false;
+    if (p.active.playing()) p.pause();
+    p.savePosition();
+  }
 
   /** One MediaPlayer with its own picture. */
   private final class Deck implements TextureView.SurfaceTextureListener {
@@ -161,6 +175,7 @@ public class PlayerActivity extends Activity {
       final MediaPlayer m = new MediaPlayer();
       mp = m;
       m.setAudioAttributes(MOVIE);
+      if (audioSession != 0) m.setAudioSessionId(audioSession);
       try {
         m.setDataSource(PlayerActivity.this, uriOf(v));
       } catch (Exception e) {
@@ -259,6 +274,9 @@ public class PlayerActivity extends Activity {
     speed = Ui.speed(this);
     buildViews();
     audio = getSystemService(AudioManager.class);
+    audioSession = audio.generateAudioSessionId();
+    if (audioSession <= 0) audioSession = 0;
+    else eq = new Ekolayzir(this, audioSession);
     setupSession();
     readIntent(getIntent());
     ui.removeCallbacks(ticker);
@@ -274,13 +292,14 @@ public class PlayerActivity extends Activity {
 
   @Override protected void onResume() {
     super.onResume();
+    toEq = false;
     immersive();
   }
 
   @Override protected void onStop() {
     super.onStop();
-    // Leaving the screen pauses; the position is kept.
-    if (active.playing()) pause();
+    // Leaving the screen pauses (not for the equalizer); the position is kept.
+    if (active.playing() && !toEq) pause();
     savePosition();
   }
 
@@ -290,11 +309,21 @@ public class PlayerActivity extends Activity {
     ui.removeCallbacksAndMessages(null);
     deckA.release();
     deckB.release();
+    if (eq != null) eq.release();
     if (focus != null) audio.abandonAudioFocusRequest(focus);
     if (session != null) {
       session.setActive(false);
       session.release();
     }
+    Oturum.release(this);
+  }
+
+  /** Music started: pause, and leave the car's card to the music session. */
+  @Override public void yieldSession() {
+    pausedByFocus = false;
+    if (active.playing()) pause();
+    else wantPlaying = false;
+    session.setActive(false);
   }
 
   @Override public void onBackPressed() {
@@ -739,6 +768,9 @@ public class PlayerActivity extends Activity {
   private void play() {
     wantPlaying = true;
     if (!requestFocus()) return;
+    // The music stops and takes its session off; this one is the card's again.
+    Oturum.claim(this);
+    if (!session.isActive()) session.setActive(true);
     if (active.done && active.prepared) {
       // Play at the end of the list: from the top again.
       active.done = false;
@@ -1022,6 +1054,11 @@ public class PlayerActivity extends Activity {
     counter = Ui.text(this, "", 14, Ui.SUBTEXT, false);
     counter.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
     top.addView(counter);
+    top.addView(pill("🎛  Ekolayzır", v -> {
+      toEq = true;
+      atEq = new java.lang.ref.WeakReference<>(this);
+      startActivity(new Intent(this, EqActivity.class));
+    }));
     top.addView(pill("🔒", v -> lock()));
     top.addView(pill("☰  Liste", v -> openPanel()));
     controls.addView(top, new LinearLayout.LayoutParams(-1, -2));
@@ -1283,10 +1320,14 @@ public class PlayerActivity extends Activity {
     return true;
   }
 
-  /** The whole screen width covers half the video, between 1 and 10 minutes. */
+  /**
+   * The whole screen width covers the whole video, between 3 and 30 minutes.
+   * (Was half the video, 1-10 minutes: a drag to the screen edge moved only
+   * 15-20 s on short videos, 8 Dec 2026.)
+   */
   private void dragSeek(float dx) {
     long d = active.duration;
-    long span = Math.max(60_000, Math.min(600_000, d / 2));
+    long span = Math.max(180_000, Math.min(1_800_000, d));
     long target = dragBase + (long) (dx / Math.max(1, root.getWidth()) * span);
     target = Math.max(0, Math.min(target, d - 500));
     dragTarget = target;
@@ -1556,6 +1597,10 @@ public class PlayerActivity extends Activity {
   private void immersive() {
     getWindow().setStatusBarColor(0xFF000000);
     getWindow().setNavigationBarColor(0xFF000000);
+    if (android.os.Build.VERSION.SDK_INT < 30) {
+      immersiveOld();
+      return;
+    }
     WindowInsetsController c = getWindow().getInsetsController();
     if (c == null) return;
     if (fullscreen) {
@@ -1565,6 +1610,16 @@ public class PlayerActivity extends Activity {
       c.show(WindowInsets.Type.systemBars());
       c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
     }
+  }
+
+  /** Android 10 (a test tablet): the same with the older flags. */
+  @SuppressWarnings("deprecation")
+  private void immersiveOld() {
+    View d = getWindow().getDecorView();
+    d.setSystemUiVisibility(fullscreen
+        ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        : View.SYSTEM_UI_FLAG_VISIBLE);
   }
 
   /** Letterboxes a picture inside the screen at the video's own ratio. */
