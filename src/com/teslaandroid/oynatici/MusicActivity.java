@@ -475,6 +475,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
   private final Rect hit = new Rect();
 
   @Override public boolean dispatchTouchEvent(MotionEvent e) {
+    if (panelOpen) panelTouched();
     int width = getWindow().getDecorView().getWidth();
     switch (e.getActionMasked()) {
       case MotionEvent.ACTION_DOWN:
@@ -731,6 +732,17 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     }
   }
 
+  // --- the list panel closes itself after 30 s without a touch ----------------------
+
+  private static final long PANEL_IDLE_MS = 30_000;
+  private final Runnable panelIdle = this::closePanel;
+
+  /** A touch while the list is open: the 30 s start again. */
+  private void panelTouched() {
+    ui.removeCallbacks(panelIdle);
+    if (panelOpen) ui.postDelayed(panelIdle, PANEL_IDLE_MS);
+  }
+
   private void openPanel() {
     MusicService s = MusicService.instance;
     if (panelOpen || s == null || s.song() == null) return;
@@ -742,9 +754,11 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     panel.setTranslationX(panel.getLayoutParams().width);
     panel.animate().translationX(0).setDuration(180).start();
     queue.setSelection(Math.max(0, s.sira.pos - 1));
+    panelTouched();
   }
 
   private void closePanel() {
+    ui.removeCallbacks(panelIdle);
     if (!panelOpen) return;
     panelOpen = false;
     panel.animate().translationX(panel.getWidth()).setDuration(160)

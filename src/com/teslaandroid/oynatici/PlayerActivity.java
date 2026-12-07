@@ -1528,6 +1528,22 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     }
   }
 
+  // --- the list panel closes itself after 30 s without a touch ----------------------
+
+  private static final long PANEL_IDLE_MS = 30_000;
+  private final Runnable panelIdle = this::closePanel;
+
+  /** A touch while the list is open: the 30 s start again. */
+  private void panelTouched() {
+    ui.removeCallbacks(panelIdle);
+    if (panelOpen) ui.postDelayed(panelIdle, PANEL_IDLE_MS);
+  }
+
+  @Override public boolean dispatchTouchEvent(MotionEvent e) {
+    if (panelOpen) panelTouched();
+    return super.dispatchTouchEvent(e);
+  }
+
   private void openPanel() {
     if (panelOpen) return;
     panelOpen = true;
@@ -1539,9 +1555,11 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     panel.setTranslationX(panel.getLayoutParams().width);
     panel.animate().translationX(0).setDuration(180).start();
     queue.setSelection(Math.max(0, orderPos - 1));
+    panelTouched();
   }
 
   private void closePanel() {
+    ui.removeCallbacks(panelIdle);
     if (!panelOpen) return;
     panelOpen = false;
     if (fullscreen && !locked) exitFull.setVisibility(View.VISIBLE);

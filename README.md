@@ -23,7 +23,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
   - Dikey kaydırma ile ses.
   - Kenarlara çift dokunuş ±10 sn sarar, ortaya çift dokunuş oynatır/duraklatır.
   - Kilit tuşu dokunuşları kapatır.
-- **Liste paneli:** sağ kenardan kaydırarak açılır ve ekranın üçte biri genişliğindedir. Şimdi çalan ve sıradaki videolar işaretlidir.
+- **Liste paneli:** sağ kenardan kaydırarak açılır ve ekranın üçte biri genişliğindedir. 30 saniye ekrana dokunulmazsa kendiliğinden kapanır. Şimdi çalan ve sıradaki videolar işaretlidir.
   - **Karıştır:** sürekli karıştırır ve bir turda aynı video iki kez gelmez.
   - **Tekrar:** Kapalı / Liste / Tek.
   - **Baş/son 10 sn atla.**
@@ -53,7 +53,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
   - Büyük tuşlar: önceki, −10 sn, oynat/duraklat, +10 sn, sonraki.
   - **İlerleme çubuğu:** parmakla tutulunca kalınlaşır ve parmağı izler; bırakılan yerden çalar ve tekrar incelir.
   - **Elle sarma:** ekranda yatay kaydırınca hedef süre, atlama miktarı ve kalan süre görünür; parmak kalkınca oraya gider.
-- **Liste paneli:** sağ kenardan kaydırarak ya da **☰ Liste** tuşuyla açılır, ekranın tam üçte biri genişliğindedir. Şimdi çalan, sıradaki ve çalınmış şarkılar işaretlidir; dokunulan şarkı çalar.
+- **Liste paneli:** sağ kenardan kaydırarak ya da **☰ Liste** tuşuyla açılır, ekranın tam üçte biri genişliğindedir. 30 saniye ekrana dokunulmazsa kendiliğinden kapanır. Şimdi çalan, sıradaki ve çalınmış şarkılar işaretlidir; dokunulan şarkı çalar.
   - **Karıştır:** her basışta kalan şarkıları yeniden karıştırır; bir turda aynı şarkı iki kez gelmez. **Sırayla** listenin kendi sırasına döner.
   - **Tekrar:** Kapalı / Liste / Tek.
   - **Mix geçiş:** iki oynatıcıyla 4 saniyelik ses geçişi.
@@ -152,7 +152,7 @@ Features:
 - Music library as folders or as one list of all songs; song names are the file names, with the artist below
 - View switch for every list: small / medium / large cards or a list
 - Rename and delete songs and videos (with confirmation); delete chosen folders
-- Right-edge list panel (a third of the screen): reshuffle on every press, repeat, cross-fade, intro/outro skip, silence skip, and played songs kept until cleared
+- Right-edge list panel (a third of the screen, closes itself after 30 s without a touch): reshuffle on every press, repeat, cross-fade, intro/outro skip, silence skip, and played songs kept until cleared
 - One equalizer shared by music and video: on/off (everything locked while off), presets from a drop-down list, bass and treble, vertical per-band sliders with zero in the middle
 - Colour themes: ready-made themes, or pick the accent, button, key, background, bar and card colours one by one, and the corners (sharp to round), with a live preview
 - Bottom strips: the last video on the video tab, the last song on the music tab; while music plays on the video tab, "last played" and "now playing" side by side, with three bouncing bars on the cover
