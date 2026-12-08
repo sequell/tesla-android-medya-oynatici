@@ -278,6 +278,11 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     if (audioSession <= 0) audioSession = 0;
     else eq = new Ekolayzir(this, audioSession);
     setupSession();
+    // Built again by the system (a setting changed, or the app was closed in the
+    // background): the intent is still the one the screen was first opened with, so
+    // it would start the first video at its old place, skipping what played since.
+    // Continue the last list where it was instead.
+    if (saved != null) setIntent(lastSession(getIntent()));
     readIntent(getIntent());
     ui.removeCallbacks(ticker);
     ui.post(ticker);
@@ -370,6 +375,17 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     }
     if (!(resume && restoreOrder())) buildOrder();
     open(index, orderPos);
+  }
+
+  /** The last list, its video and its round as saved while playing; `in` when there is none. */
+  private Intent lastSession(Intent in) {
+    // Only a list of ours: a file opened from another app that MediaStore does not
+    // know saves no list, and the last one saved would be some other list.
+    if (in.getLongArrayExtra("ids") == null) return in;
+    long[] ids = Ui.lastIds(this);
+    if (ids.length == 0) return in;
+    return new Intent(in).putExtra("ids", ids).putExtra("index", Ui.lastIndex(this))
+        .putExtra("name", Ui.lastName(this)).putExtra("devam", true);
   }
 
   private boolean sameListAsLastTime() {

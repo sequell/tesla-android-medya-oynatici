@@ -41,6 +41,16 @@ public class MainActivity extends Activity {
   private boolean music;
   private int loads;   // a reload that finishes after a newer one is dropped
   private boolean asked;   // permissions asked once per screen: a refusal does not loop
+
+  // Search: "🔍 Ara" opens a box over the list; the video side searches every video,
+  // the music side every song. Each side keeps its own words.
+  private boolean searching;
+  private String videoQuery = "", musicQuery = "";
+  private final List<VideoStore.Video> found = new ArrayList<>();
+  private LinearLayout searchBar;
+  private android.widget.EditText searchBox;
+  private TextView searchCount, searchButton;
+  private GridView results;
   private final BaseAdapter adapter = new BaseAdapter() {
     @Override public int getCount() { return folders.size(); }
     @Override public Object getItem(int i) { return folders.get(i); }
@@ -78,6 +88,8 @@ public class MainActivity extends Activity {
       adapter.notifyDataSetChanged();
       Cards.applySize(this, songList);
       songAdapter.notifyDataSetChanged();
+      Cards.applySize(this, results);
+      foundAdapter.notifyDataSetChanged();
     }));
     allSongs = Ui.flag(this, Ui.MUSIC + "tum_sarkilar", false);
 
@@ -139,6 +151,51 @@ public class MainActivity extends Activity {
     chooseBar.addView(cancel, new LinearLayout.LayoutParams(-2, -2));
     root.addView(chooseBar);
 
+    searchBar = new LinearLayout(this);
+    searchBar.setGravity(Gravity.CENTER_VERTICAL);
+    searchBar.setPadding(ap, ap, ap, 0);
+    searchBox = new android.widget.EditText(this);
+    searchBox.setSingleLine(true);
+    searchBox.setTextSize(18);
+    searchBox.setTextColor(Ui.TEXT);
+    searchBox.setHintTextColor(Ui.SUBTEXT);
+    searchBox.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+        | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+    searchBox.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+        | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+    searchBox.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
+    Ui.rounded(searchBox, Ui.CARD, 14);
+    searchBox.addTextChangedListener(new android.text.TextWatcher() {
+      @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) {}
+      @Override public void onTextChanged(CharSequence t, int a, int b, int c) {}
+      @Override public void afterTextChanged(android.text.Editable e) {
+        if (!searching) return;
+        if (music) musicQuery = e.toString(); else videoQuery = e.toString();
+        filter();
+      }
+    });
+    searchBox.setOnEditorActionListener((v, action, ev) -> {
+      keyboard(false);
+      return true;
+    });
+    searchBar.addView(searchBox, new LinearLayout.LayoutParams(0, -2, 1));
+    searchCount = Ui.text(this, "", 14, Ui.SUBTEXT, false);
+    searchCount.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
+    searchBar.addView(searchCount);
+    // Clears the words; with no words, closes the search.
+    TextView clear = Cards.bigButton(this, "✕", v -> {
+      if (searchBox.length() > 0) {
+        searchBox.setText("");
+        keyboard(true);
+      } else {
+        closeSearch();
+      }
+    });
+    clear.setPadding(Ui.dp(this, 18), Ui.dp(this, 10), Ui.dp(this, 18), Ui.dp(this, 10));
+    Ui.rounded(clear, Ui.CARD, 14);
+    searchBar.addView(clear, new LinearLayout.LayoutParams(-2, -2));
+    root.addView(searchBar);
+
     grid = Cards.grid(this);
     grid.setAdapter(adapter);
     grid.setOnItemClickListener((p, v, i, id) -> {
@@ -167,6 +224,23 @@ public class MainActivity extends Activity {
     });
     root.addView(songList, new LinearLayout.LayoutParams(-1, 0, 1));
 
+    results = Cards.grid(this);
+    results.setFastScrollEnabled(true);
+    results.setAdapter(foundAdapter);
+    results.setOnItemClickListener((p, v, i, id) -> playFound(i));
+    results.setOnItemLongClickListener((p, v, i, id) -> {
+      if (i < found.size()) Dosya.manage(this, found.get(i), this::reload);
+      return true;
+    });
+    // Scrolling the results puts the keyboard away, so more of them show.
+    results.setOnScrollListener(new android.widget.AbsListView.OnScrollListener() {
+      @Override public void onScrollStateChanged(android.widget.AbsListView v, int state) {
+        if (state != SCROLL_STATE_IDLE) keyboard(false);
+      }
+      @Override public void onScroll(android.widget.AbsListView v, int a, int b, int c) {}
+    });
+    root.addView(results, new LinearLayout.LayoutParams(-1, 0, 1));
+
     // The bottom: the video side's last video on the left and, while music plays, the
     // music on the right ("Şu an çalıyor"); alone, either takes the whole width.
     LinearLayout bottom = new LinearLayout(this);
@@ -184,6 +258,10 @@ public class MainActivity extends Activity {
   }
 
   @Override public void onBackPressed() {
+    if (searching) {
+      closeSearch();
+      return;
+    }
     if (!chosen.isEmpty()) {
       clearChoice();
       return;
@@ -204,8 +282,11 @@ public class MainActivity extends Activity {
   }
 
   private void showActions() {
-    actions.setVisibility(chosen.isEmpty() ? View.VISIBLE : View.GONE);
-    chooseBar.setVisibility(!chosen.isEmpty() ? View.VISIBLE : View.GONE);
+    actions.setVisibility(chosen.isEmpty() && !searching ? View.VISIBLE : View.GONE);
+    chooseBar.setVisibility(!chosen.isEmpty() && !searching ? View.VISIBLE : View.GONE);
+    searchBar.setVisibility(searching ? View.VISIBLE : View.GONE);
+    results.setVisibility(searching ? View.VISIBLE : View.GONE);
+    styleSearchButton();
     choosePlay.setVisibility(music ? View.VISIBLE : View.GONE);
     chooseMixed.setVisibility(music ? View.VISIBLE : View.GONE);
     boolean list = music && allSongs;
@@ -215,8 +296,8 @@ public class MainActivity extends Activity {
     hint.setText(music ? "Birden çok klasör için basılı tutun" : "Silmek için klasöre basılı tutun");
     hint.setVisibility(!list ? View.VISIBLE : View.INVISIBLE);
     headCount.setText(list ? songs.size() + " şarkı" : folders.size() + " klasör");
-    grid.setVisibility(list ? View.GONE : View.VISIBLE);
-    songList.setVisibility(list ? View.VISIBLE : View.GONE);
+    grid.setVisibility(list || searching ? View.GONE : View.VISIBLE);
+    songList.setVisibility(list && !searching ? View.VISIBLE : View.GONE);
     styleViewTabs();
     int files = 0;
     for (VideoStore.Folder f : folders) if (chosen.contains(f.bucket)) files += f.videos.size();
@@ -327,6 +408,15 @@ public class MainActivity extends Activity {
     pair.addView(videoTab);
     pair.addView(musicTab);
     box.addView(pair);
+    searchButton = Ui.text(this, "🔍  Ara", 15, Ui.ACCENT, true);
+    searchButton.setGravity(Gravity.CENTER);
+    searchButton.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
+    searchButton.setOnClickListener(v -> {
+      if (searching) closeSearch(); else openSearch();
+    });
+    LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+    slp.setMargins(Ui.dp(this, 12), 0, 0, 0);
+    box.addView(searchButton, slp);
     styleTabs();
     return box;
   }
@@ -352,6 +442,11 @@ public class MainActivity extends Activity {
     Ui.setMusicMode(this, on);
     styleTabs();
     chosen.clear();
+    if (searching) showQuery();
+    found.clear();
+    searchCount.setText("");   // counted again when this side's files are read
+    foundAdapter.notifyDataSetChanged();
+    results.setAdapter(foundAdapter);   // new cards: square for songs, wide for videos
     showActions();
     folders.clear();
     resumeBox.removeAllViews();
@@ -423,6 +518,7 @@ public class MainActivity extends Activity {
         songs.clear();
         if (forMusic) songs.addAll(allSongs(list));
         songAdapter.notifyDataSetChanged();
+        filter(false);   // the same results, kept where they were scrolled to
         showActions();
         String none = forMusic ? "Hiç şarkı bulunamadı." : "Hiç video bulunamadı.";
         empty.setText(list.isEmpty() ? none : "");
@@ -430,6 +526,173 @@ public class MainActivity extends Activity {
         showResume(last);
       });
     }).start();
+  }
+
+  // --- search ---------------------------------------------------------------------
+
+  private final BaseAdapter foundAdapter = new BaseAdapter() {
+    @Override public int getCount() { return found.size(); }
+    @Override public Object getItem(int i) { return found.get(i); }
+    @Override public long getItemId(int i) { return found.get(i).id; }
+
+    @Override public View getView(int i, View convert, ViewGroup parent) {
+      VideoStore.Video v = found.get(i);
+      Cards.Holder h = Cards.get(MainActivity.this, convert, music);
+      h.title.setText(v.title);
+      Ui.rounded(h.root, Ui.CARD, 10);
+      h.more.setVisibility(View.VISIBLE);
+      h.more.setOnClickListener(x -> Dosya.manage(MainActivity.this, v, MainActivity.this::reload));
+      if (music) {
+        MusicService s = MusicService.instance;
+        boolean now = s != null && s.song() != null && s.song().id == v.id;
+        h.title.setTextColor(now ? Ui.ACCENT : Ui.TEXT);
+        String by = MusicStore.byline(v);
+        h.sub.setText(now ? "▶  Şimdi çalıyor" : (by.isEmpty() ? v.folder : by + "  ·  " + v.folder));
+        h.sub.setTextColor(now ? Ui.ACCENT : Ui.SUBTEXT);
+        h.badge.setText(Ui.time(v.duration));
+        long at = Ui.songPosition(MainActivity.this, v.id);
+        Cards.setProgress(h, v.duration > 0 ? (float) at / v.duration : 0);
+      } else {
+        h.title.setTextColor(Ui.TEXT);
+        h.sub.setText(v.folder + "  ·  " + Ui.size(v.size));
+        h.sub.setTextColor(Ui.SUBTEXT);
+        // MediaStore's length; 0 for fragmented MP4 (read from the file only in the folder).
+        h.badge.setText(v.duration > 0 ? Ui.time(v.duration) : "");
+        h.badge.setVisibility(v.duration > 0 ? View.VISIBLE : View.GONE);
+        long at = Ui.position(MainActivity.this, v.id);
+        Cards.setProgress(h, v.duration > 0 ? (float) at / v.duration : 0);
+      }
+      Thumbs.load(MainActivity.this, v, h.thumb);
+      return h.root;
+    }
+  };
+
+  private void openSearch() {
+    if (!chosen.isEmpty()) clearChoice();
+    searching = true;
+    showQuery();
+    showActions();
+    filter();
+    searchBox.requestFocus();
+    keyboard(true);
+  }
+
+  private void closeSearch() {
+    keyboard(false);
+    searching = false;
+    searchBox.clearFocus();
+    showActions();
+  }
+
+  /** This side's words in the box, the cursor at their end. */
+  private void showQuery() {
+    String q = music ? musicQuery : videoQuery;
+    boolean was = searching;
+    searching = false;   // setText must not overwrite the other side's words
+    searchBox.setText(q);
+    searching = was;
+    searchBox.setSelection(q.length());
+    searchBox.setHint(music ? "Şarkı, sanatçı, albüm ya da klasör ara" : "Video ya da klasör ara");
+  }
+
+  private void keyboard(boolean show) {
+    android.view.inputmethod.InputMethodManager im =
+        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+    if (im == null) return;
+    if (show) {
+      searchBox.post(() -> im.showSoftInput(searchBox, 0));
+    } else {
+      im.hideSoftInputFromWindow(searchBox.getWindowToken(), 0);
+    }
+  }
+
+  private void styleSearchButton() {
+    if (searchButton == null) return;
+    Ui.rounded(searchButton, searching ? Ui.ACCENT_DIM : Ui.CARD, 18);
+    searchButton.setTextColor(searching ? Ui.TEXT : Ui.ACCENT);
+  }
+
+  /**
+   * The files of this side whose name (songs: also artist and album) or folder holds
+   * every word typed, in any order; Turkish letters match their plain form too, so
+   * "sarki" finds "Şarkı". Sorted by name.
+   */
+  private void filter() {
+    filter(true);
+  }
+
+  private void filter(boolean top) {
+    found.clear();
+    String q = fold(music ? musicQuery : videoQuery).trim();
+    if (searching && !q.isEmpty()) {
+      String[] words = q.split("\\s+");
+      List<VideoStore.Video> all = music ? songs : allVideos();
+      for (VideoStore.Video v : all) {
+        String hay = fold(v.title + " " + v.folder
+            + (music ? " " + v.artist + " " + v.album : ""));
+        boolean match = true;
+        for (String w : words) {
+          if (!hay.contains(w)) {
+            match = false;
+            break;
+          }
+        }
+        if (match) found.add(v);
+      }
+    }
+    foundAdapter.notifyDataSetChanged();
+    if (top) results.setSelection(0);
+    if (searchCount != null) {
+      searchCount.setText(q.isEmpty() ? "" : found.size() + (music ? " şarkı" : " video"));
+    }
+  }
+
+  /** Every video of every folder, by name (Turkish order). */
+  private List<VideoStore.Video> allVideos() {
+    return allSongs(folders);
+  }
+
+  /** Lower case, Turkish letters to their plain form: "Şarkı Ç" → "sarki c". */
+  static String fold(String s) {
+    if (s == null) return "";
+    String l = s.toLowerCase(new java.util.Locale("tr", "TR"));
+    StringBuilder b = new StringBuilder(l.length());
+    for (int i = 0; i < l.length(); i++) {
+      char c = l.charAt(i);
+      switch (c) {
+        case 'ı': c = 'i'; break;
+        case 'ş': c = 's'; break;
+        case 'ç': c = 'c'; break;
+        case 'ğ': c = 'g'; break;
+        case 'ö': c = 'o'; break;
+        case 'ü': c = 'u'; break;
+        case 'â': c = 'a'; break;
+        case 'î': c = 'i'; break;
+        case 'û': c = 'u'; break;
+        case '_': case '-': case '.': c = ' '; break;
+        default: break;
+      }
+      b.append(c);
+    }
+    return b.toString();
+  }
+
+  /** The results, from the one touched: songs in the music player, videos in the video player. */
+  private void playFound(int index) {
+    if (index < 0 || index >= found.size()) return;
+    keyboard(false);
+    long[] ids = new long[found.size()];
+    for (int k = 0; k < ids.length; k++) ids[k] = found.get(k).id;
+    String q = (music ? musicQuery : videoQuery).trim();
+    String name = "Arama: " + q;
+    if (music) {
+      startActivity(new Intent(this, MusicActivity.class)
+          .putExtra("ids", ids).putExtra("index", index).putExtra("name", name)
+          .putExtra("nasil", MusicService.IN_ORDER));
+    } else {
+      startActivity(new Intent(this, PlayerActivity.class)
+          .putExtra("ids", ids).putExtra("index", index).putExtra("name", name));
+    }
   }
 
   /** The songs of every folder, by file name (Turkish order), for "Tüm şarkılar". */

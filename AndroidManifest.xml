@@ -5,8 +5,8 @@
      XPlayer video modunda oturumu bos biraktigi icin bu mumkun degildi. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.teslaandroid.oynatici"
-    android:versionCode="12"
-    android:versionName="2.3">
+    android:versionCode="14"
+    android:versionName="2.5">
 
     <!-- Pi: Android 14. Android 10 de desteklenir (test tableti). -->
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
@@ -54,7 +54,7 @@
             android:name=".PlayerActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density"
             android:label="Video Oynatıcı">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

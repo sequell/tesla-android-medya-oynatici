@@ -6,17 +6,19 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 
 > Tesla, Inc. veya Tesla Android projesiyle resmî bir bağı yoktur.
 
-> **Video Oynatıcı'nın güncel sürümüdür.** Önceki sürüm (yalnızca video, 1.7) [tesla-android-video-oynatici](https://github.com/sequell/tesla-android-video-oynatici) deposunda olduğu gibi duruyor. Medya Oynatıcı 2.x ona müzik tarafını, ortak ekolayzırı, dosya yönetimini ve renk temalarını ekler. Hazır APK: [Releases](../../releases).
+> **Video Oynatıcı'nın güncel sürümüdür.** Önceki sürüm (yalnızca video, 1.7) [tesla-android-video-oynatici](https://github.com/sequell/tesla-android-video-oynatici) deposunda olduğu gibi duruyor. Medya Oynatıcı 2.x ona müzik tarafını, ortak ekolayzırı, dosya yönetimini, renk temalarını ve aramayı ekler. Hazır APK: [Releases](../../releases).
 
 ## Özellikler
 
 ### Video
 
 - **Kitaplık:** **Klasörler** başlığı altında klasörler (yanında klasör sayısı), klasörün içinde videolar. Her videoda süre rozeti ve izlenen kısmı gösteren çizgi var.
+- **Arama:** üstteki **🔍 Ara** tuşu bir arama kutusu açar. Video sekmesinde bütün klasörlerdeki videolarda video adı ve klasör adına göre arar; yazdıkça sonuçlar süzülür. Birden çok kelime herhangi bir sırada eşleşir; Türkçe harfler sade hâlleriyle de bulunur ("sarki", "Şarkı"yı bulur). Bir sonuca basınca sonuç listesi o videodan başlayarak oynar. ✕ önce yazıyı siler, ikinci basışta aramayı kapatır; geri tuşu da kapatır.
 - **Görünüm:** sağ üstteki **Görünüm** düğmesi sırayla **Küçük / Orta / Büyük / Liste** arasında geçer. İlk üçü küçük resimli ızgara, **Liste** yukarıdan aşağı satırlar (solda resim, ortada ad, sağda ⋮). Ayar tektir; video, müzik, klasörler, klasör içleri ve Tüm şarkılar aynı görünümü kullanır.
 - **Dosya yönetimi:** videonun ⋮ düğmesi ya da basılı tutma ile **Adını değiştir** ve **Sil**. Silmeden önce **"Video silinsin mi?"** diye sorulur.
 - **Klasör silme:** klasöre basılı tutunca seçilir, başka klasörler dokunarak eklenir. Üstteki çubukta **🗑 Sil** önce klasör adlarını ve silinecek dosya sayısını gösterip onay ister. Klasör boşalırsa kendisi de kaldırılır; içinde başka dosyalar kalırsa klasör durur ve bu söylenir.
 - **Hafıza:** her videonun kaldığı yer 5 saniyede bir ve her duraklatmada kaydedilir. Son liste, listedeki yer, karışık sıra ve o turda çalınanlar da saklanır. Video sekmesinin altındaki **En son çalınan** şeridi (önizleme resmi, ad, kalınan süre, liste sırası) tek dokunuşla kaldığın yerden sürdürür.
+- **Kesintiden sonra devam:** Android oynatıcı ekranını kapatıp yeniden kurarsa (ör. Tesla'da ses Bluetooth'a alınıp tarayıcıya geri verildiğinde) video, ekranın ilk açıldığı videoya dönmez; en son çalan videodan, kaldığı saniyeden ve aynı karışık sıradan devam eder. Giriş cihazı, klavye ve gece modu değişikliklerinde ekran zaten yeniden kurulmaz, video takılmadan sürer.
 - **Oynatma:** oynat/duraklat, ±10 sn, önceki/sonraki ve sarma çubuğu. Tuşlar araç ekranında rahat dokunulacak büyüklükte, beyaz çizim ikonlar. Hız 0,5x ile 2x arasında.
 - **Dokunma hareketleri:**
   - Yatay kaydırma ile sarma: hedef süre, atlama miktarı ve videonun bitmesine kalan süre görünür; parmağı bırakınca oraya gider. Ekranın tam genişliği videonun tamamı kadardır (en az 3, en fazla 30 dakika).
@@ -40,6 +42,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
   - **Tüm şarkılar:** kitaplıktaki bütün şarkılar dosya adına göre (Türkçe alfabe sırası) yukarıdan aşağı. Bir şarkıya basınca o şarkıdan başlayarak liste sırayla çalar. Sağda hızlı kaydırma tutamacı var.
   - Her iki görünüm de klasör içleri de **Görünüm** ayarına uyar: Küçük / Orta / Büyük kare kapaklı kartlar, **Liste** satırlar.
   - **Şarkı adı dosya adıdır** (uzantısız). Altındaki satırda sanatçı görünür: dosya adındaki " - " işaretinden önceki kısım, yoksa dosyanın etiketi. Kapakta süre ve kaldığı yeri gösteren ince çizgi var; çalan şarkı yeşil ve **▶ Şimdi çalıyor** yazılı. Kapağı olmayan şarkıda ♪ görünür.
+- **Arama:** **🔍 Ara** müzik sekmesinde bütün şarkılarda şarkı adı, sanatçı, albüm ve klasör adına göre arar. Video ve müzik aramaları birbirinden ayrıdır: sekme değiştirince her sekmenin kendi araması geri gelir. Sonuca basınca sonuç listesi o şarkıdan başlayarak sırayla çalar.
 - **Dosya yönetimi:** şarkının ⋮ düğmesi ya da basılı tutma ile **Adını değiştir** ve **Sil** (önce **"Şarkı silinsin mi?"** diye sorulur). Çalan şarkı silinemez. Klasörler de video tarafındaki gibi seçilip silinebilir; çalan şarkı seçilen klasördeyse silme başlamaz.
 - **Başlatma:**
   - Klasörün içinde **▶ Sırayla çal** ve **🔀 Karışık başlat** (daha önce çalınmamış rastgele bir şarkıdan başlar).
@@ -110,7 +113,7 @@ sh build.sh kur                                 # derler ve adb ile kurar
 
 | Dosya | Görev |
 |---|---|
-| `MainActivity.java` | Açılış ekranı: Video / Müzik seçici, Klasörler / Tüm şarkılar, En son çalınan şeridi, çoklu klasör seçimi (çal / sil), karışık çal |
+| `MainActivity.java` | Açılış ekranı: Video / Müzik seçici, Klasörler / Tüm şarkılar, arama, En son çalınan şeridi, çoklu klasör seçimi (çal / sil), karışık çal |
 | `FolderActivity.java` | Klasördeki videolar ya da şarkılar (Görünüm'e göre kart ya da satır; Sırayla çal / Karışık başlat) |
 | `Dosya.java` | Dosya yönetimi: adını değiştir, sil (onaylı), klasör silme, erişim izni |
 | `PlayerActivity.java` | Video oynatıcı, medya oturumu, mix, panel, hareketler |
@@ -135,12 +138,13 @@ sh build.sh kur                                 # derler ve adb ile kurar
 
 ## English
 
-The current version of [Video Oynatıcı](https://github.com/sequell/tesla-android-video-oynatici) (video only, 1.7), now with music, a shared equalizer, file management and colour themes. A ready-made APK is under [Releases](../../releases).
+The current version of [Video Oynatıcı](https://github.com/sequell/tesla-android-video-oynatici) (video only, 1.7), now with music, a shared equalizer, file management, colour themes and search. A ready-made APK is under [Releases](../../releases).
 
 An open-source Android video and music player for [Tesla Android](https://teslaandroid.com) on a Raspberry Pi, built for use on the car's screen. It publishes a complete media session (title, duration, position, playback state, artwork), so the car's media card and other controllers stay in sync and can play, pause, seek and skip.
 
 Features:
-- Remembered positions, playlist and shuffle order
+- Remembered positions, playlist and shuffle order; when Android rebuilds the player screen (e.g. the car's audio switched to Bluetooth and back) the video continues from the last one played, not the one the screen was first opened with
+- Search: one for videos and one for songs (name, artist, album, folder), each kept separately; any word order, and Turkish letters also match their plain form
 - Continuous shuffle that does not repeat a video within a round
 - Repeat off / list / one
 - Optional intro/outro skip
