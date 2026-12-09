@@ -59,7 +59,7 @@ final class MiniBar implements MusicService.Listener {
     sub.setSingleLine(true);
     sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
     // "Şuan çalan" on the library's video side, beside the last video.
-    caption = Ui.text(a, "Şuan çalan", 11, Ui.ACCENT, true);
+    caption = Ui.text(a, Dil.t("Şuan çalan"), 11, Ui.ACCENT, true);
     caption.setVisibility(View.GONE);
     texts.addView(caption);
     texts.addView(title);
@@ -175,7 +175,7 @@ final class MiniBar implements MusicService.Listener {
     title.setText(saved.title);
     long at = Ui.songPosition(activity, saved.id);
     String by = MusicStore.byline(saved);
-    sub.setText("▶  Kaldığın yerden devam" + (at > 0 ? "  ·  " + Ui.time(at) : "")
+    sub.setText(Dil.t("▶  Kaldığın yerden devam") + (at > 0 ? "  ·  " + Ui.time(at) : "")
         + (by.isEmpty() ? "" : "  ·  " + by));
     play.setKind(Icon.PLAY);
     shownSong = Long.MIN_VALUE;

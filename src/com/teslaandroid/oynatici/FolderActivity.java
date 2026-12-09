@@ -68,7 +68,7 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     h.title.setText(v.title);
     h.title.setTextColor(now ? Ui.ACCENT : Ui.TEXT);
     String by = MusicStore.byline(v);
-    h.sub.setText(now ? "▶  Şimdi çalıyor" : by);
+    h.sub.setText(now ? Dil.t("▶  Şimdi çalıyor") : by);
     h.sub.setTextColor(now ? Ui.ACCENT : Ui.SUBTEXT);
     h.badge.setText(Ui.time(v.duration));
     long at = Ui.songPosition(this, v.id);
@@ -115,7 +115,7 @@ public class FolderActivity extends Activity implements MusicService.Listener {
       query = q;
       filter(true);
     }, this::closeSearch);
-    search.set("", music ? "Bu klasörde şarkı, sanatçı ya da albüm ara" : "Bu klasörde video ara");
+    search.set("", music ? Dil.t("Bu klasörde şarkı, sanatçı ya da albüm ara") : Dil.t("Bu klasörde video ara"));
     root.addView(search.view);
     // Songs and videos alike: cards or rows, as "Görünüm" is set.
     grid = Cards.grid(this);
@@ -146,9 +146,9 @@ public class FolderActivity extends Activity implements MusicService.Listener {
       LinearLayout play = new LinearLayout(this);
       int p = Ui.dp(this, 10);
       play.setPadding(p, p, p, 0);
-      play.addView(Cards.bigButton(this, "▶  Sırayla çal", v -> startAll(MusicService.IN_ORDER)),
+      play.addView(Cards.bigButton(this, Dil.t("▶  Sırayla çal"), v -> startAll(MusicService.IN_ORDER)),
           Cards.half(this));
-      play.addView(Cards.bigButton(this, "🔀  Karışık başlat", v -> startAll(MusicService.SHUFFLED)),
+      play.addView(Cards.bigButton(this, Dil.t("🔀  Karışık başlat"), v -> startAll(MusicService.SHUFFLED)),
           Cards.half(this));
       root.addView(play);
     }
@@ -210,7 +210,7 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     adapter.notifyDataSetChanged();
     if (top) grid.setSelection(0);
     search.count.setText(searching && words.length > 0
-        ? videos.size() + " / " + all.size() + (music ? " şarkı" : " video") : "");
+        ? videos.size() + " / " + Dil.n(all.size(), music ? "şarkı" : "video") : "");
   }
 
   private void manage(VideoStore.Video v) {

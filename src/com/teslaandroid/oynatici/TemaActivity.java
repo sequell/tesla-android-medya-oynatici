@@ -44,13 +44,13 @@ public final class TemaActivity extends Activity {
     list.setOrientation(LinearLayout.VERTICAL);
     int p = Ui.dp(this, 16);
     list.setPadding(p, Ui.dp(this, 8), p, p);
-    list.addView(heading("Hazır temalar", null));
+    list.addView(heading(Dil.t("Hazır temalar"), null));
     list.addView(presets());
     for (int part = 0; part < Tema.LABEL.length; part++) {
-      list.addView(heading(Tema.LABEL[part], Tema.HINT[part]));
+      list.addView(heading(Dil.t(Tema.LABEL[part]), Dil.t(Tema.HINT[part])));
       list.addView(swatches(part));
     }
-    list.addView(heading("Köşeler", "Düğmelerin, kartların ve panellerin yuvarlaklığı"));
+    list.addView(heading(Dil.t("Köşeler"), Dil.t("Düğmelerin, kartların ve panellerin yuvarlaklığı")));
     list.addView(corners());
     scroll.addView(list);
 
@@ -85,9 +85,9 @@ public final class TemaActivity extends Activity {
     back.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 16), 0);
     back.setOnClickListener(v -> finish());
     bar.addView(back);
-    TextView title = Ui.text(this, "🎨  Tema", 20, Ui.TEXT, true);
+    TextView title = Ui.text(this, Dil.t("🎨  Tema"), 20, Ui.TEXT, true);
     bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView reset = Ui.text(this, "Varsayılana dön", 14, Ui.ACCENT, true);
+    TextView reset = Ui.text(this, Dil.t("Varsayılana dön"), 14, Ui.ACCENT, true);
     reset.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
     Ui.rounded(reset, Ui.CARD, 18);
     reset.setOnClickListener(v -> {
@@ -163,7 +163,7 @@ public final class TemaActivity extends Activity {
       mini.addView(inner);
       tile.addView(mini, new LinearLayout.LayoutParams(Ui.dp(this, 104), -2));
 
-      TextView name = Ui.text(this, Tema.PRESET_NAME[k], 13, k == now ? Ui.ACCENT : Ui.TEXT, true);
+      TextView name = Ui.text(this, Dil.t(Tema.PRESET_NAME[k]), 13, k == now ? Ui.ACCENT : Ui.TEXT, true);
       name.setPadding(0, Ui.dp(this, 6), 0, 0);
       tile.addView(name);
       tile.setOnClickListener(v -> {
@@ -219,7 +219,7 @@ public final class TemaActivity extends Activity {
     int now = Tema.corner(this);
     for (int k = 0; k < Tema.CORNER_NAME.length; k++) {
       final int which = k;
-      TextView t = Ui.text(this, Tema.CORNER_NAME[k], 15, k == now ? Ui.TEXT : Ui.SUBTEXT, true);
+      TextView t = Ui.text(this, Dil.t(Tema.CORNER_NAME[k]), 15, k == now ? Ui.TEXT : Ui.SUBTEXT, true);
       t.setGravity(Gravity.CENTER);
       t.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
       GradientDrawable d = new GradientDrawable();
@@ -248,7 +248,7 @@ public final class TemaActivity extends Activity {
     frame.setStroke(Ui.dp(this, 1), 0x33FFFFFF);
     box.setBackground(frame);
 
-    TextView label = Ui.text(this, "Önizleme", 12, Ui.SUBTEXT, true);
+    TextView label = Ui.text(this, Dil.t("Önizleme"), 12, Ui.SUBTEXT, true);
     label.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), 0, Ui.dp(this, 4));
     box.addView(label);
 
@@ -257,14 +257,14 @@ public final class TemaActivity extends Activity {
     bar.setBackgroundColor(Ui.SURFACE);
     int bp = Ui.dp(this, 8);
     bar.setPadding(bp, bp, bp, bp);
-    TextView on = Ui.text(this, "🎬 Video", 13, Ui.TEXT, true);
+    TextView on = Ui.text(this, Dil.t("🎬 Video"), 13, Ui.TEXT, true);
     on.setPadding(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
     Ui.rounded(on, Ui.ACCENT_DIM, 16);
     bar.addView(on);
-    TextView off = Ui.text(this, "🎵 Müzik", 13, Ui.SUBTEXT, true);
+    TextView off = Ui.text(this, Dil.t("🎵 Müzik"), 13, Ui.SUBTEXT, true);
     off.setPadding(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
     bar.addView(off, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView size = Ui.text(this, "Görünüm", 12, Ui.ACCENT, true);
+    TextView size = Ui.text(this, Dil.t("Görünüm"), 12, Ui.ACCENT, true);
     size.setPadding(Ui.dp(this, 10), Ui.dp(this, 5), Ui.dp(this, 10), Ui.dp(this, 5));
     Ui.rounded(size, Ui.CARD, 16);
     bar.addView(size);
@@ -281,8 +281,8 @@ public final class TemaActivity extends Activity {
     LinearLayout texts = new LinearLayout(this);
     texts.setOrientation(LinearLayout.VERTICAL);
     texts.setPadding(Ui.dp(this, 10), 0, 0, 0);
-    texts.addView(Ui.text(this, "Şarkı adı", 14, Ui.TEXT, true));
-    texts.addView(Ui.text(this, "▶  Şimdi çalıyor", 12, Ui.ACCENT, false));
+    texts.addView(Ui.text(this, Dil.t("Şarkı adı"), 14, Ui.TEXT, true));
+    texts.addView(Ui.text(this, Dil.t("▶  Şimdi çalıyor"), 12, Ui.ACCENT, false));
     View progress = new View(this);
     progress.setBackgroundColor(Ui.ACCENT);
     LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(Ui.dp(this, 70), Ui.dp(this, 3));
@@ -294,7 +294,7 @@ public final class TemaActivity extends Activity {
     cl.setMargins(m, m, m, 0);
     box.addView(card, cl);
 
-    TextView button = Ui.text(this, "🔀  Karışık çal", 14, Ui.TEXT, true);
+    TextView button = Ui.text(this, Dil.t("🔀  Karışık çal"), 14, Ui.TEXT, true);
     button.setGravity(Gravity.CENTER);
     button.setPadding(Ui.dp(this, 14), Ui.dp(this, 9), Ui.dp(this, 14), Ui.dp(this, 9));
     Ui.rounded(button, Ui.ACCENT_DIM, 14);

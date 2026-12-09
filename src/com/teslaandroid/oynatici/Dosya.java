@@ -58,21 +58,21 @@ final class Dosya {
 
   private static void menu(Activity a, VideoStore.Video v, Runnable rename, Runnable delete) {
     if (v.id < 0 || v.path == null) {
-      Toast.makeText(a, "Bu dosya yönetilemiyor.", Toast.LENGTH_SHORT).show();
+      Toast.makeText(a, Dil.t("Bu dosya yönetilemiyor."), Toast.LENGTH_SHORT).show();
       return;
     }
     Dialog d = dialog(a);
     LinearLayout box = box(a, d);
     box.addView(heading(a, fileName(v)));
-    box.addView(button(a, "✏  Adını değiştir", Ui.CARD, x -> {
+    box.addView(button(a, Dil.t("✏  Adını değiştir"), Ui.CARD, x -> {
       d.dismiss();
       if (allowed(a)) rename.run();
     }));
-    box.addView(button(a, "🗑  Sil", Ui.CARD, x -> {
+    box.addView(button(a, Dil.t("🗑  Sil"), Ui.CARD, x -> {
       d.dismiss();
       if (allowed(a)) delete.run();
     }));
-    box.addView(button(a, "Vazgeç", Ui.SURFACE, x -> d.dismiss()));
+    box.addView(button(a, Dil.t("Vazgeç"), Ui.SURFACE, x -> d.dismiss()));
     d.show();
   }
 
@@ -120,10 +120,10 @@ final class Dosya {
     if (Environment.isExternalStorageManager()) return true;
     Dialog d = dialog(a);
     LinearLayout box = box(a, d);
-    box.addView(heading(a, "İzin gerekiyor"));
-    box.addView(text(a, "Dosyaları silmek ve adlarını değiştirmek için uygulamaya "
-        + "\"Tüm dosyalara erişim\" izni verilmeli. Açılan ayarda izni açıp geri dönün."));
-    box.addView(button(a, "İzin ayarını aç", Ui.ACCENT_DIM, x -> {
+    box.addView(heading(a, Dil.t("İzin gerekiyor")));
+    box.addView(text(a, Dil.t("Dosyaları silmek ve adlarını değiştirmek için uygulamaya "
+        + "\"Tüm dosyalara erişim\" izni verilmeli. Açılan ayarda izni açıp geri dönün.")));
+    box.addView(button(a, Dil.t("İzin ayarını aç"), Ui.ACCENT_DIM, x -> {
       d.dismiss();
       try {
         a.startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
@@ -132,7 +132,7 @@ final class Dosya {
         a.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
       }
     }));
-    box.addView(button(a, "Vazgeç", Ui.SURFACE, x -> d.dismiss()));
+    box.addView(button(a, Dil.t("Vazgeç"), Ui.SURFACE, x -> d.dismiss()));
     d.show();
     return false;
   }
@@ -144,20 +144,20 @@ final class Dosya {
       boolean playingToo) {
     MusicService s = MusicService.instance;
     if (!playingToo && s != null && s.song() != null && s.song().id == v.id) {
-      Toast.makeText(a, "Çalan şarkı silinemez. Önce başka bir şarkıya geçin.", Toast.LENGTH_LONG).show();
+      Toast.makeText(a, Dil.t("Çalan şarkı silinemez. Önce başka bir şarkıya geçin."), Toast.LENGTH_LONG).show();
       return;
     }
     Dialog d = dialog(a);
     LinearLayout box = box(a, d);
-    box.addView(heading(a, (v.audio ? "Şarkı" : "Video") + " silinsin mi?"));
-    box.addView(text(a, "\"" + fileName(v) + "\" karttan kalıcı olarak silinecek. Bu geri alınamaz."));
-    box.addView(button(a, "🗑  Evet, sil", 0xFFB91C1C, x -> {
+    box.addView(heading(a, Dil.t(v.audio ? "Şarkı silinsin mi?" : "Video silinsin mi?")));
+    box.addView(text(a, Dil.f("\"%s\" karttan kalıcı olarak silinecek. Bu geri alınamaz.", fileName(v))));
+    box.addView(button(a, Dil.t("🗑  Evet, sil"), 0xFFB91C1C, x -> {
       d.dismiss();
       boolean ok = delete(a, v);
-      Toast.makeText(a, ok ? "Silindi." : "Silinemedi.", Toast.LENGTH_SHORT).show();
+      Toast.makeText(a, ok ? Dil.t("Silindi.") : Dil.t("Silinemedi."), Toast.LENGTH_SHORT).show();
       if (ok) changed.run();
     }));
-    box.addView(button(a, "Vazgeç", Ui.SURFACE, x -> d.dismiss()));
+    box.addView(button(a, Dil.t("Vazgeç"), Ui.SURFACE, x -> d.dismiss()));
     d.show();
   }
 
@@ -195,7 +195,7 @@ final class Dosya {
       for (VideoStore.Folder f : list) {
         for (VideoStore.Video v : f.videos) {
           if (v.id == s.song().id) {
-            Toast.makeText(a, "Çalan şarkı \"" + f.name + "\" klasöründe. Önce başka bir şarkıya geçin.",
+            Toast.makeText(a, Dil.f("Çalan şarkı \"%s\" klasöründe. Önce başka bir şarkıya geçin.", f.name),
                 Toast.LENGTH_LONG).show();
             return;
           }
@@ -205,22 +205,23 @@ final class Dosya {
     String kind = music ? "şarkı" : "video";
     StringBuilder names = new StringBuilder();
     for (int i = 0; i < list.size() && i < 5; i++) {
-      names.append("•  ").append(list.get(i).name).append("  (").append(list.get(i).videos.size())
-          .append(' ').append(kind).append(")\n");
+      names.append("•  ").append(list.get(i).name).append("  (").append(Dil.n(list.get(i).videos.size(), kind)).append(")\n");
     }
-    if (list.size() > 5) names.append("•  … ve ").append(list.size() - 5).append(" klasör daha\n");
+    if (list.size() > 5) names.append(Dil.f("•  … ve %s daha", Dil.n(list.size() - 5, "klasör"))).append('\n');
     Dialog d = dialog(a);
     LinearLayout box = box(a, d);
-    box.addView(heading(a, list.size() == 1 ? "Klasör silinsin mi?" : list.size() + " klasör silinsin mi?"));
+    box.addView(heading(a, list.size() == 1 ? Dil.t("Klasör silinsin mi?")
+        : Dil.f("%s silinsin mi?", Dil.n(list.size(), "klasör"))));
     TextView which = text(a, names.toString().trim());
     which.setTextColor(Ui.TEXT);
     box.addView(which);
-    box.addView(text(a, "İçlerindeki " + files + " " + kind + " karttan kalıcı olarak silinecek. Bu geri alınamaz."));
-    box.addView(button(a, "🗑  Evet, " + files + " " + kind + " sil", 0xFFB91C1C, x -> {
+    box.addView(text(a, Dil.f("İçlerindeki %s karttan kalıcı olarak silinecek. Bu geri alınamaz.",
+        Dil.n(files, kind))));
+    box.addView(button(a, Dil.f("🗑  Evet, %s sil", Dil.n(files, kind)), 0xFFB91C1C, x -> {
       d.dismiss();
       runFolderDelete(a, list, kind, done);
     }));
-    box.addView(button(a, "Vazgeç", Ui.SURFACE, x -> d.dismiss()));
+    box.addView(button(a, Dil.t("Vazgeç"), Ui.SURFACE, x -> d.dismiss()));
     d.show();
   }
 
@@ -233,7 +234,7 @@ final class Dosya {
     Dialog d = dialog(a);
     d.setCancelable(false);
     LinearLayout box = box(a, d);
-    box.addView(heading(a, "Siliniyor…"));
+    box.addView(heading(a, Dil.t("Siliniyor…")));
     TextView count = text(a, "0 / " + all);
     box.addView(count);
     d.show();
@@ -270,15 +271,15 @@ final class Dosya {
         d.dismiss();
         Dialog r = dialog(a);
         LinearLayout rb = box(a, r);
-        rb.addView(heading(a, bad == 0 ? "Silindi" : "Bir kısmı silinemedi"));
-        String msg = ok + " " + kind + " silindi.";
-        if (bad > 0) msg += "\n" + bad + " " + kind + " silinemedi.";
+        rb.addView(heading(a, bad == 0 ? Dil.t("Silindi") : Dil.t("Bir kısmı silinemedi")));
+        String msg = Dil.f("%s silindi.", Dil.n(ok, kind));
+        if (bad > 0) msg += "\n" + Dil.f("%s silinemedi.", Dil.n(bad, kind));
         if (!kept.isEmpty()) {
-          msg += "\nŞu klasörlerde başka dosyalar kaldığı için klasörün kendisi silinmedi: "
-              + android.text.TextUtils.join(", ", kept) + ".";
+          msg += "\n" + Dil.f("Şu klasörlerde başka dosyalar kaldığı için klasörün kendisi silinmedi: %s.",
+              android.text.TextUtils.join(", ", kept));
         }
         rb.addView(text(a, msg));
-        rb.addView(button(a, "Tamam", Ui.ACCENT_DIM, x -> r.dismiss()));
+        rb.addView(button(a, Dil.t("Tamam"), Ui.ACCENT_DIM, x -> r.dismiss()));
         r.show();
         done.run();
       });
@@ -294,7 +295,7 @@ final class Dosya {
     String ext = extension(old);
     Dialog d = dialog(a);
     LinearLayout box = box(a, d);
-    box.addView(heading(a, "Yeni ad"));
+    box.addView(heading(a, Dil.t("Yeni ad")));
     EditText field = new EditText(a);
     field.setText(old.substring(0, old.length() - ext.length()));
     field.setSelectAllOnFocus(true);
@@ -306,7 +307,7 @@ final class Dosya {
     LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2);
     fp.setMargins(0, 0, 0, Ui.dp(a, 6));
     box.addView(field, fp);
-    if (!ext.isEmpty()) box.addView(text(a, "Uzantı aynı kalır: " + ext));
+    if (!ext.isEmpty()) box.addView(text(a, Dil.f("Uzantı aynı kalır: %s", ext)));
     TextView error = text(a, "");
     error.setTextColor(0xFFF87171);
     error.setVisibility(View.GONE);
@@ -315,7 +316,7 @@ final class Dosya {
       String msg = rename(a, v, field.getText().toString(), ext, changed);
       if (msg == null) {
         d.dismiss();
-        Toast.makeText(a, "Adı değiştirildi.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, Dil.t("Adı değiştirildi."), Toast.LENGTH_SHORT).show();
       } else {
         error.setText(msg);
         error.setVisibility(View.VISIBLE);
@@ -325,8 +326,8 @@ final class Dosya {
       save.run();
       return true;
     });
-    box.addView(button(a, "Kaydet", Ui.ACCENT_DIM, x -> save.run()));
-    box.addView(button(a, "Vazgeç", Ui.SURFACE, x -> d.dismiss()));
+    box.addView(button(a, Dil.t("Kaydet"), Ui.ACCENT_DIM, x -> save.run()));
+    box.addView(button(a, Dil.t("Vazgeç"), Ui.SURFACE, x -> d.dismiss()));
     d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
     d.show();
     field.requestFocus();
@@ -340,17 +341,17 @@ final class Dosya {
   private static String rename(Activity a, VideoStore.Video v, String typed, String ext,
       java.util.function.Consumer<String> changed) {
     String name = typed.trim();
-    if (name.isEmpty()) return "Ad boş olamaz.";
+    if (name.isEmpty()) return Dil.t("Ad boş olamaz.");
     for (char ch : name.toCharArray()) {
-      if (BAD.indexOf(ch) >= 0 || ch < 32) return "Ad şu işaretleri içeremez:  \\ / : * ? \" < > |";
+      if (BAD.indexOf(ch) >= 0 || ch < 32) return Dil.t("Ad şu işaretleri içeremez:  \\ / : * ? \" < > |");
     }
-    if (name.startsWith(".")) return "Ad nokta ile başlayamaz.";
-    if ((name + ext).getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 250) return "Ad çok uzun.";
+    if (name.startsWith(".")) return Dil.t("Ad nokta ile başlayamaz.");
+    if ((name + ext).getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 250) return Dil.t("Ad çok uzun.");
     File old = new File(v.path);
     File to = new File(old.getParentFile(), name + ext);
     if (to.getName().equals(old.getName())) return null;
     // The card does not tell "a.mp3" from "A.mp3": only another file is in the way.
-    if (to.exists() && !to.getName().equalsIgnoreCase(old.getName())) return "Bu adda bir dosya zaten var.";
+    if (to.exists() && !to.getName().equalsIgnoreCase(old.getName())) return Dil.t("Bu adda bir dosya zaten var.");
     ContentValues cv = new ContentValues();
     cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name + ext);
     try {
@@ -361,7 +362,7 @@ final class Dosya {
     final String target = to.getAbsolutePath();
     if (!there(to) || there(old)) {
       // MediaStore did not move it: by hand, then MediaStore is told about both names.
-      if (!old.renameTo(to)) return "Adı değiştirilemedi.";
+      if (!old.renameTo(to)) return Dil.t("Adı değiştirilemedi.");
       // The list is read again once MediaStore knows the new name.
       android.media.MediaScannerConnection.scanFile(a.getApplicationContext(),
           new String[] {old.getAbsolutePath(), target}, null, (path, uri) -> {

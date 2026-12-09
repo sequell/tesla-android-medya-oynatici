@@ -215,7 +215,7 @@ public class MusicService extends Service implements Oturum.Owner {
     skipEdges = Ui.flag(this, Ui.MUSIC + "atla", false);
     skipSilence = Ui.flag(this, Ui.MUSIC + "sessiz", false);
     getSystemService(NotificationManager.class).createNotificationChannel(
-        new NotificationChannel(CHANNEL, "Müzik", NotificationManager.IMPORTANCE_LOW));
+        new NotificationChannel(CHANNEL, Dil.t("Müzik"), NotificationManager.IMPORTANCE_LOW));
     setupSession();
     ui.post(ticker);
   }
@@ -287,7 +287,7 @@ public class MusicService extends Service implements Oturum.Owner {
       if (v != null) list.add(v);
     }
     if (list.isEmpty()) {
-      if (playlist.isEmpty()) Toast.makeText(this, "Şarkı bulunamadı", Toast.LENGTH_SHORT).show();
+      if (playlist.isEmpty()) Toast.makeText(this, Dil.t("Şarkı bulunamadı"), Toast.LENGTH_SHORT).show();
       return;
     }
     savePosition();
@@ -350,7 +350,7 @@ public class MusicService extends Service implements Oturum.Owner {
     v.id = -1;
     v.raw = uri;
     v.folder = "";
-    v.title = "Şarkı";
+    v.title = Dil.t("Şarkı");
     try (Cursor c = getContentResolver().query(uri,
         new String[] {MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null)) {
       if (c != null && c.moveToFirst() && c.getString(0) != null) {
@@ -413,7 +413,7 @@ public class MusicService extends Service implements Oturum.Owner {
     }
     if (d != active) return;
     final VideoStore.Video bad = d.song;
-    Toast.makeText(this, "Çalınamadı: " + (bad == null ? "" : bad.title), Toast.LENGTH_SHORT).show();
+    Toast.makeText(this, Dil.f("Çalınamadı: %s", bad == null ? "" : bad.title), Toast.LENGTH_SHORT).show();
     d.prepared = false;
     d.done = true;
     publishState();
@@ -795,7 +795,7 @@ public class MusicService extends Service implements Oturum.Owner {
     publishState();
     boolean screen = false;
     for (Listener l : LISTENERS) if (l instanceof MusicActivity) screen = true;
-    if (!screen) Toast.makeText(this, "Liste bitti", Toast.LENGTH_SHORT).show();
+    if (!screen) Toast.makeText(this, Dil.t("Liste bitti"), Toast.LENGTH_SHORT).show();
     // Read by the screen inside changed() (listeners are called right here), then dropped.
     endedNotice = screen;
     changed();
@@ -1005,21 +1005,26 @@ public class MusicService extends Service implements Oturum.Owner {
     foreground = true;
   }
 
+  /** From the settings: the notification's keys in the new language. */
+  void languageChanged() {
+    if (foreground) goForeground();
+  }
+
   private Notification notification() {
     VideoStore.Video v = active == null ? null : active.song;
     boolean playing = active != null && active.playing();
     Notification.Builder b = new Notification.Builder(this, CHANNEL)
         .setSmallIcon(android.R.drawable.ic_media_play)
-        .setContentTitle(v == null ? "Müzik" : v.title)
+        .setContentTitle(v == null ? Dil.t("Müzik") : v.title)
         .setContentText(v == null ? "" : MusicStore.byline(v))
         .setOngoing(true)
         .setShowWhen(false)
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .setContentIntent(session.getController().getSessionActivity())
-        .addAction(action(android.R.drawable.ic_media_previous, "Önceki", PREVIOUS))
-        .addAction(playing ? action(android.R.drawable.ic_media_pause, "Duraklat", PLAY_PAUSE)
-                           : action(android.R.drawable.ic_media_play, "Oynat", PLAY_PAUSE))
-        .addAction(action(android.R.drawable.ic_media_next, "Sonraki", NEXT))
+        .addAction(action(android.R.drawable.ic_media_previous, Dil.t("Önceki"), PREVIOUS))
+        .addAction(playing ? action(android.R.drawable.ic_media_pause, Dil.t("Duraklat"), PLAY_PAUSE)
+                           : action(android.R.drawable.ic_media_play, Dil.t("Oynat"), PLAY_PAUSE))
+        .addAction(action(android.R.drawable.ic_media_next, Dil.t("Sonraki"), NEXT))
         .setStyle(new Notification.MediaStyle()
             .setMediaSession(session.getSessionToken())
             .setShowActionsInCompactView(0, 1, 2));

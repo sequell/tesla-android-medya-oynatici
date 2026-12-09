@@ -7,5 +7,6 @@ public final class Uygulama extends Application {
   @Override public void onCreate() {
     super.onCreate();
     Tema.load(this);
+    Dil.load(this);
   }
 }

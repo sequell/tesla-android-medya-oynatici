@@ -38,7 +38,7 @@ final class Ekolayzir {
       presetNames = new String[n];
       presetLevels = new short[n][bands];
       for (short p = 0; p < n; p++) {
-        presetNames[p] = turkish(eq.getPresetName(p));
+        presetNames[p] = eq.getPresetName(p);
         eq.usePreset(p);
         for (short b = 0; b < bands; b++) presetLevels[p][b] = eq.getBandLevel(b);
       }
@@ -81,8 +81,11 @@ final class Ekolayzir {
     return Ui.number(c, "eq_tiz", 0);
   }
 
+  /** The preset names in the chosen language (Android gives them in English). */
   String[] presets() {
-    return presetNames;
+    String[] out = new String[presetNames.length];
+    for (int i = 0; i < out.length; i++) out[i] = Dil.en ? presetNames[i] : turkish(presetNames[i]);
+    return out;
   }
 
   void setOn(boolean v) {

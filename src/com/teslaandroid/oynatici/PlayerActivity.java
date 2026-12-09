@@ -358,7 +358,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
       listName = "";
     }
     if (playlist.isEmpty()) {
-      Toast.makeText(this, "Video bulunamadı", Toast.LENGTH_SHORT).show();
+      Toast.makeText(this, Dil.t("Video bulunamadı"), Toast.LENGTH_SHORT).show();
       finish();
       return;
     }
@@ -658,7 +658,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     active.pause();
     playButton.setKind(Icon.PLAY);
     publishState();
-    showFlash("Liste bitti", 1500);
+    showFlash(Dil.t("Liste bitti"), 1500);
   }
 
   /** The list and the play order as they are now, for "Devam et". */
@@ -745,7 +745,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     }
     if (d != active) return;
     final VideoStore.Video bad = d.video;
-    Toast.makeText(this, "Oynatılamadı: " + (bad == null ? "" : bad.title),
+    Toast.makeText(this, Dil.f("Oynatılamadı: %s", bad == null ? "" : bad.title),
         Toast.LENGTH_SHORT).show();
     d.prepared = false;
     d.done = true;
@@ -1011,7 +1011,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     updateCounter();
     refreshPanel();
     publishState();
-    showFlash(on ? "Karıştır açık" : "Karıştır kapalı", 900);
+    showFlash(on ? Dil.t("Karıştır açık") : Dil.t("Karıştır kapalı"), 900);
   }
 
   private void cycleRepeat() {
@@ -1023,14 +1023,14 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     updateCounter();
     refreshPanel();
     publishState();
-    showFlash(REPEAT_LABEL[repeat], 900);
+    showFlash(Dil.t(REPEAT_LABEL[repeat]), 900);
   }
 
   private void setSkipEdges(boolean on) {
     skipEdges = on;
     Ui.setFlag(this, "atla", on);
     refreshPanel();
-    showFlash(on ? "Baş/son 10 sn atlanır" : "Baş/son atlama kapalı", 900);
+    showFlash(on ? Dil.t("Baş/son 10 sn atlanır") : Dil.t("Baş/son atlama kapalı"), 900);
   }
 
   private void setMix(boolean on) {
@@ -1038,7 +1038,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     Ui.setFlag(this, "mix", on);
     if (!on) cancelIncoming();
     refreshPanel();
-    showFlash(on ? "Mix geçiş açık" : "Mix geçiş kapalı", 900);
+    showFlash(on ? Dil.t("Mix geçiş açık") : Dil.t("Mix geçiş kapalı"), 900);
   }
 
   private void cycleSpeed() {
@@ -1050,7 +1050,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     if (outgoing != null) outgoing.applySpeed();
     speedButton.setText(speedLabel());
     publishState();
-    showFlash("Hız " + speedLabel(), 900);
+    showFlash(Dil.f("Hız %s", speedLabel()), 900);
     scheduleHide();
   }
 
@@ -1185,13 +1185,13 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     counter = Ui.text(this, "", 14, Ui.SUBTEXT, false);
     counter.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
     top.addView(counter);
-    top.addView(pill("🎛  Ekolayzır", v -> {
+    top.addView(pill(Dil.t("🎛  Ekolayzır"), v -> {
       toEq = true;
       atEq = new java.lang.ref.WeakReference<>(this);
       startActivity(new Intent(this, EqActivity.class));
     }));
     top.addView(pill("🔒", v -> lock()));
-    top.addView(pill("☰  Liste", v -> openPanel()));
+    top.addView(pill(Dil.t("☰  Liste"), v -> openPanel()));
     controls.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
     // Middle: previous, -10, play/pause, +10, next.
@@ -1248,7 +1248,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     buildPanel();
 
     // Locked: every touch is ignored except this pill.
-    lockPill = Ui.text(this, "🔒  Kilitli · açmak için dokun", 15, Ui.TEXT, true);
+    lockPill = Ui.text(this, Dil.t("🔒  Kilitli · açmak için dokun"), 15, Ui.TEXT, true);
     lockPill.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
     Ui.rounded(lockPill, Ui.OVERLAY, 20);
     lockPill.setVisibility(View.GONE);
@@ -1280,10 +1280,10 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
         float x = e.getX() / root.getWidth();
         if (x < 0.35f) {
           seekTo(position() - SKIP_MS);
-          showFlash("−10 sn", 700);
+          showFlash(Dil.t("−10 sn"), 700);
         } else if (x > 0.65f) {
           seekTo(position() + SKIP_MS);
-          showFlash("+10 sn", 700);
+          showFlash(Dil.t("+10 sn"), 700);
         } else {
           toggle();
         }
@@ -1470,7 +1470,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     long diff = target - dragBase;
     // Target, the jump, and what is left of the video from there.
     showFlash(Ui.clock(target) + "\n" + (diff < 0 ? "−" : "+") + Ui.clock(Math.abs(diff))
-        + "\nKalan " + Ui.clock(d - target), 0);
+        + "\n" + Dil.f("Kalan %s", Ui.clock(d - target)), 0);
   }
 
   /** 70 % of the screen height covers the whole volume range. */
@@ -1481,7 +1481,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     if (v != audio.getStreamVolume(AudioManager.STREAM_MUSIC)) {
       audio.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
     }
-    showFlash("Ses  " + v + " / " + max, 0);
+    showFlash(Dil.f("Ses  %s / %s", v, max), 0);
   }
 
   // --- lock -------------------------------------------------------------------
@@ -1537,7 +1537,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
     LinearLayout head = new LinearLayout(this);
     head.setGravity(Gravity.CENTER_VERTICAL);
-    TextView h = Ui.text(this, "Oynatma listesi", 18, Ui.TEXT, true);
+    TextView h = Ui.text(this, Dil.t("Oynatma listesi"), 18, Ui.TEXT, true);
     head.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
     panelCount = Ui.text(this, "", 13, Ui.SUBTEXT, false);
     panelCount.setPadding(0, 0, Ui.dp(this, 10), 0);
@@ -1577,8 +1577,8 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
         VideoStore.Video v = playlist.get(order[i]);
         r.title.setText(v.title);
         String label;
-        if (i == orderPos) label = "▶  Şimdi oynuyor";
-        else if (i == orderPos + 1) label = "Sıradaki" + (v.duration > 0 ? "  ·  " + Ui.time(v.duration) : "");
+        if (i == orderPos) label = Dil.t("▶  Şimdi oynuyor");
+        else if (i == orderPos + 1) label = Dil.t("Sıradaki") + (v.duration > 0 ? "  ·  " + Ui.time(v.duration) : "");
         else label = v.duration > 0 ? Ui.time(v.duration) : "";
         r.sub.setText(label);
         r.sub.setTextColor(i == orderPos ? Ui.ACCENT : Ui.SUBTEXT);
@@ -1655,11 +1655,11 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
   private void refreshPanel() {
     if (panel == null) return;
-    styleChip(shuffleChip, "🔀  Karıştır", shuffle);
-    styleChip(repeatChip, (repeat == 2 ? "🔂  " : "🔁  ") + REPEAT_LABEL[repeat].substring(8), repeat != 0);
-    styleChip(edgeChip, "⏭  Baş/son 10 sn atla", skipEdges);
-    styleChip(mixChip, "🎚  Mix geçiş", mix);
-    panelCount.setText(order.length + " video");
+    styleChip(shuffleChip, Dil.t("🔀  Karıştır"), shuffle);
+    styleChip(repeatChip, (repeat == 2 ? "🔂  " : "🔁  ") + Dil.t(REPEAT_LABEL[repeat]).substring(8), repeat != 0);
+    styleChip(edgeChip, Dil.t("⏭  Baş/son 10 sn atla"), skipEdges);
+    styleChip(mixChip, Dil.t("🎚  Mix geçiş"), mix);
+    panelCount.setText(Dil.n(order.length, "video"));
     queueAdapter.notifyDataSetChanged();
   }
 

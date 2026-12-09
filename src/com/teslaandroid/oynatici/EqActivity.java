@@ -51,8 +51,8 @@ public class EqActivity extends Activity {
     back.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 22), 0);
     back.setOnClickListener(v -> finish());
     top.addView(back);
-    top.addView(Ui.text(this, "Ekolayzır", 20, Ui.TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
-    reset = big("Sıfırla", v -> {
+    top.addView(Ui.text(this, Dil.t("Ekolayzır"), 20, Ui.TEXT, true), new LinearLayout.LayoutParams(0, -2, 1));
+    reset = big(Dil.t("Sıfırla"), v -> {
       eq.reset();
       fill();
     });
@@ -67,7 +67,7 @@ public class EqActivity extends Activity {
     root.addView(top);
 
     if (eq == null || !eq.available()) {
-      TextView none = Ui.text(this, "Bu cihaz ekolayzırı desteklemiyor.", 17, Ui.SUBTEXT, false);
+      TextView none = Ui.text(this, Dil.t("Bu cihaz ekolayzırı desteklemiyor."), 17, Ui.SUBTEXT, false);
       none.setGravity(Gravity.CENTER);
       none.setPadding(0, Ui.dp(this, 40), 0, 0);
       root.addView(none);
@@ -80,11 +80,11 @@ public class EqActivity extends Activity {
     // The ready-made setting and the tone.
     LinearLayout tone = new LinearLayout(this);
     tone.setOrientation(LinearLayout.VERTICAL);
-    tone.addView(heading("Hazır ayar"));
+    tone.addView(heading(Dil.t("Hazır ayar")));
     presetButton = big("", v -> openPresets());
     presetButton.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
     tone.addView(presetButton, new LinearLayout.LayoutParams(-1, -2));
-    tone.addView(heading("Ton"));
+    tone.addView(heading(Dil.t("Ton")));
     bassValue = Ui.text(this, "", 15, Ui.SUBTEXT, true);
     bassBar = new Surgu(this, false);
     bassBar.setRange(-Ekolayzir.TONE_MAX, Ekolayzir.TONE_MAX, 100);
@@ -92,7 +92,7 @@ public class EqActivity extends Activity {
       eq.setBass(v);
       fill();
     });
-    tone.addView(line("Bass", bassBar, bassValue));
+    tone.addView(line(Dil.t("Bass"), bassBar, bassValue));
     trebleValue = Ui.text(this, "", 15, Ui.SUBTEXT, true);
     trebleBar = new Surgu(this, false);
     trebleBar.setRange(-Ekolayzir.TONE_MAX, Ekolayzir.TONE_MAX, 100);
@@ -100,12 +100,12 @@ public class EqActivity extends Activity {
       eq.setTreble(v);
       fill();
     });
-    tone.addView(line("Tiz", trebleBar, trebleValue));
+    tone.addView(line(Dil.t("Tiz"), trebleBar, trebleValue));
 
     // The bands side by side, each upright: up is more, down is less, 0 in the middle.
     LinearLayout bandsBox = new LinearLayout(this);
     bandsBox.setOrientation(LinearLayout.VERTICAL);
-    bandsBox.addView(heading("Bantlar  ·  elle oynatınca \"Özel\" olur"));
+    bandsBox.addView(heading(Dil.t("Bantlar  ·  elle oynatınca \"Özel\" olur")));
     LinearLayout bands = new LinearLayout(this);
     for (int b = 0; b < eq.bands; b++) {
       final int band = b;
@@ -177,7 +177,7 @@ public class EqActivity extends Activity {
     String[] names = eq.presets();
     final String[] items = new String[names.length + 1];
     System.arraycopy(names, 0, items, 0, names.length);
-    items[names.length] = "✎  Özel";
+    items[names.length] = Dil.t("✎  Özel");
     final int current = eq.preset() == Ekolayzir.CUSTOM ? names.length : eq.preset();
     presetList = new ListPopupWindow(this);
     presetList.setAnchorView(presetButton);
@@ -211,11 +211,11 @@ public class EqActivity extends Activity {
   /** Every control from the settings. */
   private void fill() {
     boolean on = eq.on();
-    power.setText(on ? "●  Açık" : "○  Kapalı");
+    power.setText(on ? Dil.t("●  Açık") : Dil.t("○  Kapalı"));
     Ui.rounded(power, on ? Ui.ACCENT_DIM : Ui.CARD, 22);
     int p = eq.preset();
     String[] names = eq.presets();
-    presetButton.setText((p >= 0 && p < names.length ? names[p] : "✎  Özel") + "   ▾");
+    presetButton.setText((p >= 0 && p < names.length ? names[p] : Dil.t("✎  Özel")) + "   ▾");
     bassBar.setValue(eq.bass());
     bassValue.setText(db(eq.bass()));
     trebleBar.setValue(eq.treble());

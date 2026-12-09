@@ -87,9 +87,16 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 - **Hz bantları** dikey sürgülerdir: ortada 0, yukarı artı, aşağı eksi; her bandın değeri dB olarak üstünde yazar.
 - Ayarlar saklanır.
 
+### Ayarlar
+
+- Üst çubuktaki **⚙ Ayarlar** düğmesi (açılış ekranında ve klasörlerde) ayarlar ekranını açar.
+- **Dil:** **Türkçe** ya da **English**. Bütün ekranlar, uyarılar, onay pencereleri ve müzik bildirimindeki tuşlar seçilen dilde yazar; seçim saklanır. Ayarlar ekranı hemen, arkadaki ekranlar geri dönüldüğünde yeni dille yeniden çizilir. Dosya ve klasör adları olduğu gibi kalır.
+- **Görünüm ve renkler:** **🎨 Tema** tema ekranını açar (aşağıda).
+- **Hakkında:** sürüm numarası, kısa tanıtım ve projenin GitHub bağlantısı (dokununca tarayıcıda açılır; tarayıcı yoksa adres ekranda yazılı kalır).
+
 ### Tema
 
-- Üst çubuktaki **🎨 Tema** düğmesi tema ekranını açar.
+- **⚙ Ayarlar → 🎨 Tema** tema ekranını açar.
 - **Hazır temalar:** Turkuaz (varsayılan), Okyanus, Mor, Gün batımı, Yakut, Orman, Gece (tam siyah), Grafit.
 - **Renkler tek tek:** vurgu rengi (seçili yazılar, ilerleme çizgisi), buton rengi (büyük düğmeler, etkin sekme), tuş rengi (oynat, duraklat, önceki, sonraki, ±10), arka plan, üst çubuk ve paneller, kartlar.
 - **Köşeler:** Keskin / Az / Normal / Yuvarlak.
@@ -141,7 +148,9 @@ sh build.sh kur                                 # derler ve adb ile kurar
 | `VideoStore.java`, `MusicStore.java` | MediaStore sorguları |
 | `Mp4Duration.java` | MP4 süresi: `mvhd` ve parçalı dosyalar için `moof`/`tfdt`/`trun` |
 | `Thumbs.java` | Küçük resimler ve albüm kapakları (arka planda, bellek önbellekli) |
-| `Tema.java`, `TemaActivity.java`, `Uygulama.java` | Renk teması: hazır temalar, renk seçenekleri, köşeler, tema ekranı; açılışta kayıtlı temayı yükler |
+| `AyarlarActivity.java` | Ayarlar ekranı: dil, tema, hakkında (GitHub bağlantısı) |
+| `Dil.java` | Dil seçimi ve Türkçe → İngilizce çeviri tablosu; sayılar için tekil/çoğul ("1 song", "5 songs") |
+| `Tema.java`, `TemaActivity.java`, `Uygulama.java` | Renk teması: hazır temalar, renk seçenekleri, köşeler, tema ekranı; açılışta kayıtlı temayı ve dili yükler |
 | `Cards.java`, `Icon.java`, `Ui.java` | Kartlar ve liste satırları, Görünüm düğmesi, ikonlar, renkler ve kalıcı ayarlar |
 
 ---
@@ -153,6 +162,7 @@ The current version of [Video Oynatıcı](https://github.com/sequell/tesla-andro
 An open-source Android video and music player for [Tesla Android](https://teslaandroid.com) on a Raspberry Pi, built for use on the car's screen. It publishes a complete media session (title, duration, position, playback state, artwork), so the car's media card and other controllers stay in sync and can play, pause, seek and skip.
 
 Features:
+- Turkish or English interface, chosen under ⚙ Ayarlar / Settings, which also holds the colour theme and an About section with this repository's link
 - Remembered positions, playlist and shuffle order; when Android rebuilds the player screen (e.g. the car's audio switched to Bluetooth and back) the video continues from the last one played, not the one the screen was first opened with
 - Search: one for videos and one for songs (name, artist, album, folder), each kept separately, and inside each folder; any word order, and Turkish letters also match their plain form
 - Continuous shuffle that does not repeat a video within a round; "Karışık çal" shuffles every video (or song) from a random one

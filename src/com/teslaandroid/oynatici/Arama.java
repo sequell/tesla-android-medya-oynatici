@@ -23,7 +23,7 @@ final class Arama {
 
   /** The "🔍 Ara" key for the top bar. */
   static TextView button(Activity a, View.OnClickListener click) {
-    TextView t = Ui.text(a, "🔍  Ara", 15, Ui.ACCENT, true);
+    TextView t = Ui.text(a, Dil.t("🔍  Ara"), 15, Ui.ACCENT, true);
     t.setGravity(Gravity.CENTER);
     t.setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 8));
     t.setOnClickListener(click);

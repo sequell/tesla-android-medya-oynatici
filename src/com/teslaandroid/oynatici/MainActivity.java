@@ -60,13 +60,13 @@ public class MainActivity extends Activity {
       Cards.Holder h = Cards.get(MainActivity.this, convert, music);
       VideoStore.Folder f = folders.get(i);
       h.title.setText(f.name);
-      h.sub.setText(f.videos.size() + (music ? " şarkı" : " video"));
+      h.sub.setText(Dil.n(f.videos.size(), music ? "şarkı" : "video"));
       h.badge.setText(f.videos.size() + "");
       Cards.setProgress(h, 0);
       Thumbs.load(MainActivity.this, f.videos.get(0), h.thumb);
       boolean on = chosen.contains(f.bucket);
       Ui.rounded(h.root, on ? Ui.ACCENT_DIM : Ui.CARD, 10);
-      if (on) h.sub.setText("✓  Seçildi  ·  " + f.videos.size() + (music ? " şarkı" : " video"));
+      if (on) h.sub.setText(Dil.f("✓  Seçildi  ·  %s", Dil.n(f.videos.size(), music ? "şarkı" : "video")));
       return h.root;
     }
   };
@@ -104,26 +104,26 @@ public class MainActivity extends Activity {
     actions.setGravity(Gravity.CENTER_VERTICAL);
     int ap = Ui.dp(this, 10);
     actions.setPadding(Ui.dp(this, 16), ap, ap, 0);
-    headTitle = Ui.text(this, "Klasörler", 18, Ui.TEXT, true);
+    headTitle = Ui.text(this, Dil.t("Klasörler"), 18, Ui.TEXT, true);
     actions.addView(headTitle);
     musicViews = new LinearLayout(this);
     int mp0 = Ui.dp(this, 3);
     musicViews.setPadding(mp0, mp0, mp0, mp0);
     Ui.rounded(musicViews, Ui.CARD, 20);
-    foldersTab = viewTab("📁  Klasörler", false);
-    songsTab = viewTab("🎵  Tüm şarkılar", true);
+    foldersTab = viewTab(Dil.t("📁  Klasörler"), false);
+    songsTab = viewTab(Dil.t("🎵  Tüm şarkılar"), true);
     musicViews.addView(foldersTab);
     musicViews.addView(songsTab);
     actions.addView(musicViews);
     headCount = Ui.text(this, "", 14, Ui.SUBTEXT, false);
     headCount.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
     actions.addView(headCount);
-    hint = Ui.text(this, "Birden çok klasör için basılı tutun", 13, Ui.SUBTEXT, false);
+    hint = Ui.text(this, Dil.t("Birden çok klasör için basılı tutun"), 13, Ui.SUBTEXT, false);
     hint.setSingleLine(true);
     hint.setEllipsize(android.text.TextUtils.TruncateAt.END);
     actions.addView(hint, new LinearLayout.LayoutParams(0, -2, 1));
     // Both sides: every song, or every video, shuffled from a random one.
-    shuffleAll = Cards.bigButton(this, "🔀  Karışık çal", v -> {
+    shuffleAll = Cards.bigButton(this, Dil.t("🔀  Karışık çal"), v -> {
       if (music) playFolders(folders, MusicService.SHUFFLED, "Tüm şarkılar");
       else playAllVideosShuffled();
     });
@@ -137,14 +137,14 @@ public class MainActivity extends Activity {
     chooseCount = Ui.text(this, "", 16, Ui.TEXT, true);
     chooseCount.setPadding(Ui.dp(this, 6), 0, Ui.dp(this, 8), 0);
     chooseBar.addView(chooseCount, new LinearLayout.LayoutParams(0, -2, 1));
-    choosePlay = Cards.bigButton(this, "▶  Sırayla çal", v -> playChosen(MusicService.IN_ORDER));
+    choosePlay = Cards.bigButton(this, Dil.t("▶  Sırayla çal"), v -> playChosen(MusicService.IN_ORDER));
     chooseBar.addView(choosePlay, new LinearLayout.LayoutParams(-2, -2));
-    chooseMixed = Cards.bigButton(this, "🔀  Karışık çal", v -> playChosen(MusicService.SHUFFLED));
+    chooseMixed = Cards.bigButton(this, Dil.t("🔀  Karışık çal"), v -> playChosen(MusicService.SHUFFLED));
     LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-2, -2);
     mlp.setMargins(Ui.dp(this, 8), 0, 0, 0);
     chooseBar.addView(chooseMixed, mlp);
     // The chosen folders, with their songs or videos (asked first).
-    TextView remove = Cards.bigButton(this, "🗑  Sil", v -> deleteChosen());
+    TextView remove = Cards.bigButton(this, Dil.t("🗑  Sil"), v -> deleteChosen());
     Ui.rounded(remove, 0xFFB91C1C, 14);
     LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
     rlp.setMargins(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
@@ -257,15 +257,17 @@ public class MainActivity extends Activity {
     boolean list = allSongs;
     headTitle.setVisibility(View.GONE);   // the switch says it on both sides now
     shuffleAll.setVisibility(folders.isEmpty() ? View.GONE : View.VISIBLE);
-    hint.setText(music ? "Birden çok klasör için basılı tutun" : "Silmek için klasöre basılı tutun");
+    hint.setText(music ? Dil.t("Birden çok klasör için basılı tutun") : Dil.t("Silmek için klasöre basılı tutun"));
     hint.setVisibility(!list ? View.VISIBLE : View.INVISIBLE);
-    headCount.setText(list ? songs.size() + (music ? " şarkı" : " video") : folders.size() + " klasör");
+    headCount.setText(list ? Dil.n(songs.size(), music ? "şarkı" : "video")
+        : Dil.n(folders.size(), "klasör"));
     grid.setVisibility(list || searching ? View.GONE : View.VISIBLE);
     songList.setVisibility(list && !searching ? View.VISIBLE : View.GONE);
     styleViewTabs();
     int files = 0;
     for (VideoStore.Folder f : folders) if (chosen.contains(f.bucket)) files += f.videos.size();
-    chooseCount.setText(chosen.size() + " klasör  ·  " + files + (music ? " şarkı" : " video"));
+    chooseCount.setText(Dil.n(chosen.size(), "klasör") + "  ·  "
+        + Dil.n(files, music ? "şarkı" : "video"));
   }
 
   private void deleteChosen() {
@@ -334,7 +336,7 @@ public class MainActivity extends Activity {
       h.title.setText(v.title);
       h.title.setTextColor(now ? Ui.ACCENT : Ui.TEXT);
       String by = MusicStore.byline(v);
-      h.sub.setText(now ? "▶  Şimdi çalıyor" : (by.isEmpty() ? v.folder : by + "  ·  " + v.folder));
+      h.sub.setText(now ? Dil.t("▶  Şimdi çalıyor") : (by.isEmpty() ? v.folder : by + "  ·  " + v.folder));
       h.sub.setTextColor(now ? Ui.ACCENT : Ui.SUBTEXT);
       h.badge.setText(Ui.time(v.duration));
       long at = Ui.songPosition(MainActivity.this, v.id);
@@ -396,7 +398,7 @@ public class MainActivity extends Activity {
   }
 
   private void styleViewTabs() {
-    songsTab.setText(music ? "🎵  Tüm şarkılar" : "🎬  Tüm videolar");
+    songsTab.setText(music ? Dil.t("🎵  Tüm şarkılar") : Dil.t("🎬  Tüm videolar"));
     Ui.rounded(foldersTab, allSongs ? 0x00000000 : Ui.ACCENT_DIM, 17);
     Ui.rounded(songsTab, allSongs ? Ui.ACCENT_DIM : 0x00000000, 17);
     foldersTab.setTextColor(allSongs ? Ui.SUBTEXT : Ui.TEXT);
@@ -411,8 +413,8 @@ public class MainActivity extends Activity {
     int p = Ui.dp(this, 3);
     pair.setPadding(p, p, p, p);
     Ui.rounded(pair, Ui.CARD, 22);
-    videoTab = tab("🎬  Video", false);
-    musicTab = tab("🎵  Müzik", true);
+    videoTab = tab(Dil.t("🎬  Video"), false);
+    musicTab = tab(Dil.t("🎵  Müzik"), true);
     pair.addView(videoTab);
     pair.addView(musicTab);
     box.addView(pair);
@@ -487,8 +489,8 @@ public class MainActivity extends Activity {
 
   private void load() {
     if (checkSelfPermission(permission()) != PackageManager.PERMISSION_GRANTED) {
-      empty.setText(music ? "Şarkıları göstermek için izin gerekiyor."
-                          : "Videoları göstermek için izin gerekiyor.");
+      empty.setText(music ? Dil.t("Şarkıları göstermek için izin gerekiyor.")
+                          : Dil.t("Videoları göstermek için izin gerekiyor."));
       empty.setVisibility(View.VISIBLE);
       folders.clear();
       adapter.notifyDataSetChanged();
@@ -529,7 +531,7 @@ public class MainActivity extends Activity {
         songAdapter.notifyDataSetChanged();
         filter(false);   // the same results, kept where they were scrolled to
         showActions();
-        String none = forMusic ? "Hiç şarkı bulunamadı." : "Hiç video bulunamadı.";
+        String none = forMusic ? Dil.t("Hiç şarkı bulunamadı.") : Dil.t("Hiç video bulunamadı.");
         empty.setText(list.isEmpty() ? none : "");
         empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
         showResume(last);
@@ -556,7 +558,7 @@ public class MainActivity extends Activity {
         boolean now = s != null && s.song() != null && s.song().id == v.id;
         h.title.setTextColor(now ? Ui.ACCENT : Ui.TEXT);
         String by = MusicStore.byline(v);
-        h.sub.setText(now ? "▶  Şimdi çalıyor" : (by.isEmpty() ? v.folder : by + "  ·  " + v.folder));
+        h.sub.setText(now ? Dil.t("▶  Şimdi çalıyor") : (by.isEmpty() ? v.folder : by + "  ·  " + v.folder));
         h.sub.setTextColor(now ? Ui.ACCENT : Ui.SUBTEXT);
         h.badge.setText(Ui.time(v.duration));
         long at = Ui.songPosition(MainActivity.this, v.id);
@@ -594,7 +596,7 @@ public class MainActivity extends Activity {
   /** This side's words in the box. */
   private void showQuery() {
     search.set(music ? musicQuery : videoQuery,
-        music ? "Şarkı, sanatçı, albüm ya da klasör ara" : "Video ya da klasör ara");
+        music ? Dil.t("Şarkı, sanatçı, albüm ya da klasör ara") : Dil.t("Video ya da klasör ara"));
   }
 
   private void styleSearchButton() {
@@ -620,7 +622,7 @@ public class MainActivity extends Activity {
     }
     foundAdapter.notifyDataSetChanged();
     if (top) results.setSelection(0);
-    search.count.setText(words.length == 0 ? "" : found.size() + (music ? " şarkı" : " video"));
+    search.count.setText(words.length == 0 ? "" : Dil.n(found.size(), music ? "şarkı" : "video"));
   }
 
   /** Every video of every folder, by name (Turkish order). */
@@ -686,14 +688,14 @@ public class MainActivity extends Activity {
     LinearLayout texts = new LinearLayout(this);
     texts.setOrientation(LinearLayout.VERTICAL);
     texts.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
-    texts.addView(Ui.text(this, "En son çalınan", 11, Ui.ACCENT, true));
+    texts.addView(Ui.text(this, Dil.t("En son çalınan"), 11, Ui.ACCENT, true));
     TextView title = Ui.text(this, v.title, 15, Ui.TEXT, true);
     title.setSingleLine(true);
     title.setEllipsize(android.text.TextUtils.TruncateAt.END);
     texts.addView(title);
     long at = Ui.position(this, v.id);
     String where = (at > 0 ? Ui.time(at) + " / " : "") + Ui.time(VideoStore.duration(this, v));
-    String list = Ui.lastName(this, p);
+    String list = Dil.list(Ui.lastName(this, p));
     // As over the player: with shuffle, how many played, then the place in the list.
     String shown = (index + 1) + "/" + last.size();
     int pos = Ui.lastOrderPos(this, p);

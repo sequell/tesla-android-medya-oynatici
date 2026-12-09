@@ -69,7 +69,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
   private void startFrom(Intent in) {
     long[] ids = in.getLongArrayExtra("ids");
     // Until the service has the song, "Çalan şarkı yok" would be wrong.
-    if (ids != null || in.getData() != null) empty.setText("Yükleniyor…");
+    if (ids != null || in.getData() != null) empty.setText(Dil.t("Yükleniyor…"));
     if (ids != null) {
       MusicService.open(this, ids, in.getIntExtra("index", 0), in.getStringExtra("name"),
           in.getBooleanExtra("devam", false), in.getIntExtra("nasil", MusicService.AS_SET));
@@ -119,15 +119,15 @@ public class MusicActivity extends Activity implements MusicService.Listener {
       closePanel();
       return;
     }
-    empty.setText("Çalan şarkı yok");
-    if (s.takeListEnded()) showFlash("Liste bitti", 1500);
+    empty.setText(Dil.t("Çalan şarkı yok"));
+    if (s.takeListEnded()) showFlash(Dil.t("Liste bitti"), 1500);
     title.setText(v.title);
     String by = MusicStore.byline(v);
     byline.setText(by.isEmpty() ? v.folder : by);
     Sira o = s.sira;
     String c = Sira.place(o.pos, o.index, o.order.length, o.shuffle);
-    placeText = "Şarkı " + c + (o.shuffle ? "  ·  karışık" : "");
-    listText = s.listName() == null ? "" : s.listName();
+    placeText = Dil.f(o.shuffle ? "Şarkı %s  ·  karışık" : "Şarkı %s", c);
+    listText = s.listName() == null ? "" : Dil.list(s.listName());
     place.setText(placeText);
     showCounter();
     playButton.setKind(s.playing() ? Icon.PAUSE : Icon.PLAY);
@@ -140,18 +140,18 @@ public class MusicActivity extends Activity implements MusicService.Listener {
       shownCover = s.cover();
       cover.setImageBitmap(shownCover != null ? shownCover : Thumbs.note());
     }
-    String repeat = (o.repeat == 2 ? "🔂  " : "🔁  ") + MusicService.REPEAT_LABEL[o.repeat].substring(8);
-    styleChip(shuffleChip, "🔀  Karıştır", o.shuffle);
-    styleChip(orderChip, "➡  Sırayla", !o.shuffle);
+    String repeat = (o.repeat == 2 ? "🔂  " : "🔁  ") + Dil.t(MusicService.REPEAT_LABEL[o.repeat]).substring(8);
+    styleChip(shuffleChip, Dil.t("🔀  Karıştır"), o.shuffle);
+    styleChip(orderChip, Dil.t("➡  Sırayla"), !o.shuffle);
     styleChip(repeatChip, repeat, o.repeat != 0);
-    styleChip(pShuffle, "🔀  Karıştır", o.shuffle);
-    styleChip(pOrder, "➡  Sırayla", !o.shuffle);
+    styleChip(pShuffle, Dil.t("🔀  Karıştır"), o.shuffle);
+    styleChip(pOrder, Dil.t("➡  Sırayla"), !o.shuffle);
     styleChip(pRepeat, repeat, o.repeat != 0);
-    styleChip(pMix, "🎚  Mix geçiş", s.mix());
-    styleChip(pEdges, "⏭  Baş/son 10 sn atla", s.skipEdges());
-    styleChip(pSilence, "🔇  Sessizi atla", s.skipSilence());
-    panelCount.setText(o.order.length + " şarkı");
-    playedCount.setText("Çalınan: " + o.played.size() + " / " + o.order.length);
+    styleChip(pMix, Dil.t("🎚  Mix geçiş"), s.mix());
+    styleChip(pEdges, Dil.t("⏭  Baş/son 10 sn atla"), s.skipEdges());
+    styleChip(pSilence, Dil.t("🔇  Sessizi atla"), s.skipSilence());
+    panelCount.setText(Dil.n(o.order.length, "şarkı"));
+    playedCount.setText(Dil.f("Çalınan: %d / %d", o.played.size(), o.order.length));
     queueAdapter.notifyDataSetChanged();
     tick();
   }
@@ -184,7 +184,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
 
   private void reshuffle(MusicService s) {
     s.setShuffle(true);
-    showFlash("Karıştırıldı", 900);
+    showFlash(Dil.t("Karıştırıldı"), 900);
   }
 
   // --- views ---------------------------------------------------------------------
@@ -209,11 +209,11 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     counter.setSingleLine(true);
     counter.setEllipsize(android.text.TextUtils.TruncateAt.END);
     top.addView(counter, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView eqPill = pill("🎛  Ekolayzır", v -> startActivity(new Intent(this, EqActivity.class)));
+    TextView eqPill = pill(Dil.t("🎛  Ekolayzır"), v -> startActivity(new Intent(this, EqActivity.class)));
     LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(-2, -2);
     eqLp.setMargins(0, 0, Ui.dp(this, 10), 0);
     top.addView(eqPill, eqLp);
-    top.addView(pill("☰  Liste", v -> openPanel()));
+    top.addView(pill(Dil.t("☰  Liste"), v -> openPanel()));
     column.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
     // Body: the cover beside the song on a wide screen, above it on a tall one.
@@ -308,7 +308,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     column.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
     root.addView(column, new FrameLayout.LayoutParams(-1, -1));
 
-    empty = Ui.text(this, "Çalan şarkı yok", 18, Ui.SUBTEXT, false);
+    empty = Ui.text(this, Dil.t("Çalan şarkı yok"), 18, Ui.SUBTEXT, false);
     empty.setGravity(Gravity.CENTER);
     root.addView(empty, new FrameLayout.LayoutParams(-1, -1));
 
@@ -587,7 +587,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     timeNow.setText(Ui.clock(target));
     long diff = target - dragBase;
     showFlash(Ui.clock(target) + "\n" + (diff < 0 ? "−" : "+") + Ui.clock(Math.abs(diff))
-        + "\nKalan " + Ui.clock(d - target), 0);
+        + "\n" + Dil.f("Kalan %s", Ui.clock(d - target)), 0);
   }
 
   /** `ms` 0: stays until hidden. */
@@ -616,7 +616,7 @@ public class MusicActivity extends Activity implements MusicService.Listener {
 
     LinearLayout head = new LinearLayout(this);
     head.setGravity(Gravity.CENTER_VERTICAL);
-    head.addView(Ui.text(this, "Çalma listesi", 18, Ui.TEXT, true),
+    head.addView(Ui.text(this, Dil.t("Çalma listesi"), 18, Ui.TEXT, true),
         new LinearLayout.LayoutParams(0, -2, 1));
     panelCount = Ui.text(this, "", 13, Ui.SUBTEXT, false);
     panelCount.setPadding(0, 0, Ui.dp(this, 10), 0);
@@ -643,12 +643,12 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     played.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), 0, Ui.dp(this, 8));
     playedCount = Ui.text(this, "", 14, Ui.SUBTEXT, false);
     played.addView(playedCount, new LinearLayout.LayoutParams(0, -2, 1));
-    TextView clear = Ui.text(this, "Temizle", 15, Ui.TEXT, true);
+    TextView clear = Ui.text(this, Dil.t("Temizle"), 15, Ui.TEXT, true);
     clear.setPadding(Ui.dp(this, 18), Ui.dp(this, 10), Ui.dp(this, 18), Ui.dp(this, 10));
     Ui.rounded(clear, Ui.CARD, 18);
     clear.setOnClickListener(tap(s -> {
       s.clearPlayed();
-      showFlash("Çalınanlar temizlendi", 900);
+      showFlash(Dil.t("Çalınanlar temizlendi"), 900);
     }));
     played.addView(clear);
     panel.addView(played);
@@ -674,9 +674,9 @@ public class MusicActivity extends Activity implements MusicService.Listener {
         r.title.setText(v.title);
         String by = MusicStore.byline(v);
         String label;
-        if (i == at) label = "▶  Şimdi çalıyor";
-        else if (i == at + 1) label = "Sıradaki" + (by.isEmpty() ? "" : "  ·  " + by);
-        else if (s.sira.played.contains(index)) label = "✓ Çalındı" + (by.isEmpty() ? "" : "  ·  " + by);
+        if (i == at) label = Dil.t("▶  Şimdi çalıyor");
+        else if (i == at + 1) label = Dil.t("Sıradaki") + (by.isEmpty() ? "" : "  ·  " + by);
+        else if (s.sira.played.contains(index)) label = Dil.t("✓ Çalındı") + (by.isEmpty() ? "" : "  ·  " + by);
         else label = by;
         r.sub.setText(label);
         r.sub.setTextColor(i == at ? Ui.ACCENT : Ui.SUBTEXT);

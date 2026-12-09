@@ -5,8 +5,8 @@
      XPlayer video modunda oturumu bos biraktigi icin bu mumkun degildi. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.teslaandroid.oynatici"
-    android:versionCode="20"
-    android:versionName="2.11">
+    android:versionCode="21"
+    android:versionName="2.12">
 
     <!-- Pi: Android 14. Android 10 de desteklenir (test tableti). -->
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
@@ -89,6 +89,11 @@
             android:name=".TemaActivity"
             android:exported="false"
             android:label="Tema" />
+
+        <activity
+            android:name=".AyarlarActivity"
+            android:exported="false"
+            android:label="Ayarlar" />
 
         <activity
             android:name=".EqActivity"

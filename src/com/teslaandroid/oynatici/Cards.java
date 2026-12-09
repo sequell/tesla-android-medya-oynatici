@@ -251,11 +251,11 @@ final class Cards {
       bar.addView(b);
     }
     bar.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
-    // The colour theme, on its own screen.
-    TextView theme = Ui.text(a, "🎨  Tema", 14, Ui.ACCENT, true);
+    // Settings: language, the colour theme, about (asked for, 9 Dec 2026).
+    TextView theme = Ui.text(a, Dil.t("⚙  Ayarlar"), 14, Ui.ACCENT, true);
     theme.setPadding(Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 14), Ui.dp(a, 8));
     Ui.rounded(theme, Ui.CARD, 18);
-    theme.setOnClickListener(v -> a.startActivity(new android.content.Intent(a, TemaActivity.class)));
+    theme.setOnClickListener(v -> a.startActivity(new android.content.Intent(a, AyarlarActivity.class)));
     LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
     tlp.setMargins(0, 0, Ui.dp(a, 8), 0);
     bar.addView(theme, tlp);
@@ -263,11 +263,11 @@ final class Cards {
     size.setPadding(Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 14), Ui.dp(a, 8));
     Ui.rounded(size, Ui.CARD, 18);
     // Küçük → Orta → Büyük → Liste → Küçük ...
-    size.setText("Görünüm: " + Ui.THUMB_LABEL[Ui.thumbSize(a)]);
+    size.setText(Dil.f("Görünüm: %s", Dil.t(Ui.THUMB_LABEL[Ui.thumbSize(a)])));
     size.setOnClickListener(v -> {
       int next = (Ui.thumbSize(a) + 1) % Ui.THUMB_LABEL.length;
       Ui.setThumbSize(a, next);
-      size.setText("Görünüm: " + Ui.THUMB_LABEL[next]);
+      size.setText(Dil.f("Görünüm: %s", Dil.t(Ui.THUMB_LABEL[next])));
       onSize.run();
     });
     bar.addView(size);
