@@ -34,6 +34,29 @@ final class Dosya {
 
   /** The choices for `v`; `changed` runs after a rename or a delete (to read the list again). */
   static void manage(Activity a, VideoStore.Video v, Runnable changed) {
+    menu(a, v, () -> rename(a, v, path -> changed.run()),
+        () -> confirmDelete(a, v, changed, false));
+  }
+
+  /** What the player's list panel is told after its "•••". */
+  interface InList {
+    /** The new name took; `now` is the file as MediaStore has it now (its id may be new). */
+    void renamed(VideoStore.Video now);
+
+    /** The file is gone from the card. */
+    void deleted();
+  }
+
+  /**
+   * The same choices from the player's list panel. Here the playing file may be
+   * deleted too: the player moves on to the next one itself.
+   */
+  static void manageInList(Activity a, VideoStore.Video v, InList list) {
+    menu(a, v, () -> rename(a, v, path -> reread(a, v, path, list)),
+        () -> confirmDelete(a, v, list::deleted, true));
+  }
+
+  private static void menu(Activity a, VideoStore.Video v, Runnable rename, Runnable delete) {
     if (v.id < 0 || v.path == null) {
       Toast.makeText(a, "Bu dosya yönetilemiyor.", Toast.LENGTH_SHORT).show();
       return;
@@ -43,14 +66,51 @@ final class Dosya {
     box.addView(heading(a, fileName(v)));
     box.addView(button(a, "✏  Adını değiştir", Ui.CARD, x -> {
       d.dismiss();
-      if (allowed(a)) rename(a, v, changed);
+      if (allowed(a)) rename.run();
     }));
     box.addView(button(a, "🗑  Sil", Ui.CARD, x -> {
       d.dismiss();
-      if (allowed(a)) confirmDelete(a, v, changed);
+      if (allowed(a)) delete.run();
     }));
     box.addView(button(a, "Vazgeç", Ui.SURFACE, x -> d.dismiss()));
     d.show();
+  }
+
+  /** The renamed file as MediaStore has it at `path`; a copy with the new name if it is not there. */
+  private static void reread(Activity a, VideoStore.Video v, String path, InList list) {
+    new Thread(() -> {
+      java.util.List<VideoStore.Video> found = v.audio
+          ? MusicStore.query(a, MediaStore.MediaColumns.DATA + "=?", new String[] {path})
+          : VideoStore.query(a, MediaStore.MediaColumns.DATA + "=?", new String[] {path});
+      VideoStore.Video now;
+      if (!found.isEmpty()) {
+        now = found.get(0);
+      } else {
+        now = copy(v);
+        now.path = path;
+        now.title = VideoStore.stripExtension(new File(path).getName());
+      }
+      a.runOnUiThread(() -> {
+        if (!a.isDestroyed()) list.renamed(now);
+      });
+    }).start();
+  }
+
+  private static VideoStore.Video copy(VideoStore.Video v) {
+    VideoStore.Video c = new VideoStore.Video();
+    c.id = v.id;
+    c.audio = v.audio;
+    c.artist = v.artist;
+    c.album = v.album;
+    c.title = v.title;
+    c.path = v.path;
+    c.duration = v.duration;
+    c.size = v.size;
+    c.folder = v.folder;
+    c.bucket = v.bucket;
+    c.modified = v.modified;
+    c.raw = v.raw;
+    return c;
   }
 
   // --- the permission ------------------------------------------------------------
@@ -79,9 +139,11 @@ final class Dosya {
 
   // --- delete ------------------------------------------------------------------------
 
-  private static void confirmDelete(Activity a, VideoStore.Video v, Runnable changed) {
+  /** `playingToo`: from the player's own list, which moves on when the playing file goes. */
+  private static void confirmDelete(Activity a, VideoStore.Video v, Runnable changed,
+      boolean playingToo) {
     MusicService s = MusicService.instance;
-    if (s != null && s.song() != null && s.song().id == v.id) {
+    if (!playingToo && s != null && s.song() != null && s.song().id == v.id) {
       Toast.makeText(a, "Çalan şarkı silinemez. Önce başka bir şarkıya geçin.", Toast.LENGTH_LONG).show();
       return;
     }
@@ -225,7 +287,9 @@ final class Dosya {
 
   // --- rename ------------------------------------------------------------------------
 
-  private static void rename(Activity a, VideoStore.Video v, Runnable changed) {
+  /** `changed` gets the new path, once MediaStore knows the file under it. */
+  private static void rename(Activity a, VideoStore.Video v,
+      java.util.function.Consumer<String> changed) {
     String old = fileName(v);
     String ext = extension(old);
     Dialog d = dialog(a);
@@ -252,7 +316,6 @@ final class Dosya {
       if (msg == null) {
         d.dismiss();
         Toast.makeText(a, "Adı değiştirildi.", Toast.LENGTH_SHORT).show();
-        changed.run();
       } else {
         error.setText(msg);
         error.setVisibility(View.VISIBLE);
@@ -269,9 +332,13 @@ final class Dosya {
     field.requestFocus();
   }
 
-  /** Null when done, else what is wrong (shown under the field). */
+  /**
+   * Null when done, else what is wrong (shown under the field). `changed` gets the
+   * new path: at once when MediaStore moved the file, after its scan when it was
+   * moved by hand; not at all when the name stayed the same.
+   */
   private static String rename(Activity a, VideoStore.Video v, String typed, String ext,
-      Runnable changed) {
+      java.util.function.Consumer<String> changed) {
     String name = typed.trim();
     if (name.isEmpty()) return "Ad boş olamaz.";
     for (char ch : name.toCharArray()) {
@@ -291,16 +358,18 @@ final class Dosya {
     } catch (Exception ignored) {
       // tried by hand below
     }
+    final String target = to.getAbsolutePath();
     if (!there(to) || there(old)) {
       // MediaStore did not move it: by hand, then MediaStore is told about both names.
       if (!old.renameTo(to)) return "Adı değiştirilemedi.";
       // The list is read again once MediaStore knows the new name.
-      final String target = to.getAbsolutePath();
       android.media.MediaScannerConnection.scanFile(a.getApplicationContext(),
           new String[] {old.getAbsolutePath(), target}, null, (path, uri) -> {
-            if (target.equals(path)) a.runOnUiThread(changed);
+            if (target.equals(path)) a.runOnUiThread(() -> changed.accept(target));
           });
+      return null;
     }
+    changed.accept(target);
     return null;
   }
 

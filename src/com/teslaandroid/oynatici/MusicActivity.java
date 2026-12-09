@@ -120,11 +120,12 @@ public class MusicActivity extends Activity implements MusicService.Listener {
       return;
     }
     empty.setText("Çalan şarkı yok");
+    if (s.takeListEnded()) showFlash("Liste bitti", 1500);
     title.setText(v.title);
     String by = MusicStore.byline(v);
     byline.setText(by.isEmpty() ? v.folder : by);
     Sira o = s.sira;
-    String c = (o.pos + 1) + " / " + o.order.length;
+    String c = Sira.place(o.pos, o.index, o.order.length, o.shuffle);
     placeText = "Şarkı " + c + (o.shuffle ? "  ·  karışık" : "");
     listText = s.listName() == null ? "" : s.listName();
     place.setText(placeText);
@@ -451,10 +452,30 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     return t;
   }
 
+  /** A key of the list panel: the video panel's size (smaller than the screen's keys). */
+  private TextView panelChip(View.OnClickListener click) {
+    TextView t = chip(click);
+    t.setTextSize(13);
+    t.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
+    t.setTag(PANEL_KEY);
+    return t;
+  }
+
+  private static final String PANEL_KEY = "panel";
+
   private void styleChip(TextView chip, String label, boolean on) {
     chip.setText(label);
-    Ui.rounded(chip, on ? Ui.ACCENT_DIM : Ui.CARD, 18);
     ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) chip.getLayoutParams();
+    if (chip.getTag() == PANEL_KEY) {
+      // As PlayerActivity.styleChip: corners of 16, a gap only between the two keys.
+      Ui.rounded(chip, on ? Ui.ACCENT_DIM : Ui.CARD, 16);
+      if (lp != null && lp.leftMargin == 0) {
+        lp.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
+        chip.setLayoutParams(lp);
+      }
+      return;
+    }
+    Ui.rounded(chip, on ? Ui.ACCENT_DIM : Ui.CARD, 18);
     if (lp != null && lp.leftMargin == 0) {
       lp.setMargins(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
       chip.setLayoutParams(lp);
@@ -600,21 +621,22 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     panelCount = Ui.text(this, "", 13, Ui.SUBTEXT, false);
     panelCount.setPadding(0, 0, Ui.dp(this, 10), 0);
     head.addView(panelCount);
-    TextView close = Ui.text(this, "✕", 22, Ui.TEXT, true);
-    close.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 6));
+    // The ✕ and the option keys are the video panel's size (PlayerActivity.buildPanel).
+    TextView close = Ui.text(this, "✕", 20, Ui.TEXT, true);
+    close.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4));
     close.setOnClickListener(v -> closePanel());
     head.addView(close);
     panel.addView(head);
 
-    pShuffle = chip(tap(this::reshuffle));
-    pOrder = chip(tap(s -> s.setShuffle(false)));
-    pRepeat = chip(tap(MusicService::cycleRepeat));
-    pMix = chip(tap(s -> s.setMix(!s.mix())));
-    pEdges = chip(tap(s -> s.setSkipEdges(!s.skipEdges())));
-    pSilence = chip(tap(s -> s.setSkipSilence(!s.skipSilence())));
-    panel.addView(pair(pShuffle, pOrder));
-    panel.addView(pair(pRepeat, pMix));
-    panel.addView(pair(pEdges, pSilence));
+    pShuffle = panelChip(tap(this::reshuffle));
+    pOrder = panelChip(tap(s -> s.setShuffle(false)));
+    pRepeat = panelChip(tap(MusicService::cycleRepeat));
+    pMix = panelChip(tap(s -> s.setMix(!s.mix())));
+    pEdges = panelChip(tap(s -> s.setSkipEdges(!s.skipEdges())));
+    pSilence = panelChip(tap(s -> s.setSkipSilence(!s.skipSilence())));
+    panel.addView(pair(pShuffle, pOrder, 10));
+    panel.addView(pair(pRepeat, pMix, 8));
+    panel.addView(pair(pEdges, pSilence, 8));
 
     LinearLayout played = new LinearLayout(this);
     played.setGravity(Gravity.CENTER_VERTICAL);
@@ -662,6 +684,9 @@ public class MusicActivity extends Activity implements MusicService.Listener {
         Ui.rounded(r.root, i == at ? Ui.ACCENT_DIM : 0x00000000, 10);
         r.root.setAlpha(i != at && s.sira.played.contains(index) ? 0.5f : 1f);
         Thumbs.load(MusicActivity.this, v, r.thumb);
+        // "•••" at the top right: new name or delete, also for the song playing.
+        inListMenu(r.more);
+        r.more.setOnClickListener(x -> manageInList(v));
         return r.root;
       }
     };
@@ -675,8 +700,40 @@ public class MusicActivity extends Activity implements MusicService.Listener {
     root.addView(panel, new FrameLayout.LayoutParams(Ui.dp(this, 320), -1, Gravity.END));
   }
 
-  private LinearLayout pair(TextView a, TextView b) {
+  /** A row's "⋮" made the list panel's "•••", at the row's top right. */
+  static void inListMenu(TextView more) {
+    if (more.getVisibility() == View.VISIBLE) return;   // a reused row is set already
+    more.setText("•••");
+    more.setTextSize(14);
+    more.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) more.getLayoutParams();
+    lp.width = Ui.dp(more.getContext(), 40);
+    lp.height = Ui.dp(more.getContext(), 40);
+    lp.gravity = Gravity.TOP;
+    more.setLayoutParams(lp);
+    more.setVisibility(View.VISIBLE);
+  }
+
+  /** The song's choices; the service keeps playing around the change. */
+  private void manageInList(VideoStore.Video v) {
+    panelTouched();
+    Dosya.manageInList(this, v, new Dosya.InList() {
+      @Override public void renamed(VideoStore.Video now) {
+        MusicService s = MusicService.instance;
+        if (s != null) s.renamed(v, now);
+      }
+
+      @Override public void deleted() {
+        MusicService s = MusicService.instance;
+        if (s != null) s.deleted(v);
+      }
+    });
+  }
+
+  /** Two panel keys side by side, `top` dp under the row above, as in the video panel. */
+  private LinearLayout pair(TextView a, TextView b, int top) {
     LinearLayout row = new LinearLayout(this);
+    row.setPadding(0, Ui.dp(this, top), 0, 0);
     row.addView(a, new LinearLayout.LayoutParams(0, -2, 1));
     row.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
     return row;

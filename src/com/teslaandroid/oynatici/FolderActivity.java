@@ -9,12 +9,22 @@ import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One folder: videos as a thumbnail grid, songs as a list. */
+/**
+ * One folder: videos as a thumbnail grid, songs as a list. "🔍 Ara" searches in
+ * this folder only; while words are typed only the matching files are shown, and
+ * playing (a tap, or Sırayla / Karışık) plays what is shown.
+ */
 public class FolderActivity extends Activity implements MusicService.Listener {
-  private final List<VideoStore.Video> videos = new ArrayList<>();
+  private final List<VideoStore.Video> all = new ArrayList<>();      // the whole folder
+  private final List<VideoStore.Video> videos = new ArrayList<>();   // shown: all, or the matches
+  private Arama.Bar search;
+  private TextView searchButton;
+  private boolean searching;
+  private String query = "";
   private GridView grid;
   private AbsListView items;
   private MiniBar mini;
@@ -84,20 +94,48 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     LinearLayout root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
     root.setBackgroundColor(Ui.BG);
-    root.addView(Cards.topBar(this, name, true, () -> {
+    // The folder's name, and "🔍 Ara" beside it.
+    LinearLayout head = new LinearLayout(this);
+    head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+    TextView title = Ui.text(this, name, 20, Ui.TEXT, true);
+    title.setSingleLine(true);
+    title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    head.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+    searchButton = Arama.button(this, v -> {
+      if (searching) closeSearch(); else openSearch();
+    });
+    LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+    slp.setMargins(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
+    head.addView(searchButton, slp);
+    root.addView(Cards.topBar(this, head, true, () -> {
       if (grid != null) Cards.applySize(this, grid);
       adapter.notifyDataSetChanged();
     }));
+    search = new Arama.Bar(this, q -> {
+      query = q;
+      filter(true);
+    }, this::closeSearch);
+    search.set("", music ? "Bu klasörde şarkı, sanatçı ya da albüm ara" : "Bu klasörde video ara");
+    root.addView(search.view);
     // Songs and videos alike: cards or rows, as "Görünüm" is set.
     grid = Cards.grid(this);
     if (music) grid.setFastScrollEnabled(true);
     items = grid;
     items.setAdapter(adapter);
+    // Scrolling puts the keyboard away, so more of the list shows.
+    items.setOnScrollListener(new AbsListView.OnScrollListener() {
+      @Override public void onScrollStateChanged(AbsListView v, int state) {
+        if (state != SCROLL_STATE_IDLE && searching) search.keyboard(false);
+      }
+      @Override public void onScroll(AbsListView v, int a, int b, int c) {}
+    });
     items.setOnItemClickListener((p, v, i, id) -> {
+      if (i >= videos.size()) return;
+      if (searching) search.keyboard(false);
       long[] ids = new long[videos.size()];
       for (int k = 0; k < ids.length; k++) ids[k] = videos.get(k).id;
       startActivity(new Intent(this, music ? MusicActivity.class : PlayerActivity.class)
-          .putExtra("ids", ids).putExtra("index", i).putExtra("name", name));
+          .putExtra("ids", ids).putExtra("index", i).putExtra("name", listName()));
     });
     // Held: the file's choices (new name, delete), as with "⋮".
     items.setOnItemLongClickListener((p, v, i, id) -> {
@@ -126,7 +164,53 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     long[] ids = new long[videos.size()];
     for (int k = 0; k < ids.length; k++) ids[k] = videos.get(k).id;
     startActivity(new Intent(this, MusicActivity.class)
-        .putExtra("ids", ids).putExtra("index", 0).putExtra("name", name).putExtra("nasil", how));
+        .putExtra("ids", ids).putExtra("index", 0).putExtra("name", listName()).putExtra("nasil", how));
+  }
+
+  /** The list's name in the player: the folder, and the words while they narrow it. */
+  private String listName() {
+    String q = query.trim();
+    return searching && !q.isEmpty() ? name + " · " + q : name;
+  }
+
+  // --- search in this folder ---------------------------------------------------------
+
+  @Override public void onBackPressed() {
+    if (searching) {
+      closeSearch();
+      return;
+    }
+    super.onBackPressed();
+  }
+
+  private void openSearch() {
+    searching = true;
+    Arama.style(searchButton, true);
+    search.open();
+    filter(true);
+  }
+
+  /** The whole folder again; the words stay in the box for the next search. */
+  private void closeSearch() {
+    search.close();
+    searching = false;
+    Arama.style(searchButton, false);
+    filter(true);
+  }
+
+  /** `videos` from `all`: everything, or while searching the files with every word. */
+  private void filter(boolean top) {
+    videos.clear();
+    String[] words = Arama.words(query);
+    if (!searching || words.length == 0) {
+      videos.addAll(all);
+    } else {
+      for (VideoStore.Video v : all) if (Arama.matches(words, Arama.textOf(v, false))) videos.add(v);
+    }
+    adapter.notifyDataSetChanged();
+    if (top) grid.setSelection(0);
+    search.count.setText(searching && words.length > 0
+        ? videos.size() + " / " + all.size() + (music ? " şarkı" : " video") : "");
   }
 
   private void manage(VideoStore.Video v) {
@@ -152,9 +236,9 @@ public class FolderActivity extends Activity implements MusicService.Listener {
                                           : VideoStore.inFolder(this, bucket);
       for (VideoStore.Video v : list) v.duration = VideoStore.duration(this, v);
       runOnUiThread(() -> {
-        videos.clear();
-        videos.addAll(list);
-        adapter.notifyDataSetChanged();
+        all.clear();
+        all.addAll(list);
+        filter(false);   // the same matches, kept where they were scrolled to
       });
     }).start();
   }

@@ -34,7 +34,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
@@ -107,7 +106,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
   private TextView shuffleChip, repeatChip, edgeChip, mixChip, panelCount;
   private ListView queue;
   private BaseAdapter queueAdapter;
-  private SeekBar seek;
+  private Cubuk seek;   // the music's line: thick while held, thin again when let go
   private boolean dragging;          // the bar or the screen is being dragged
   private boolean locked;
   private boolean panelOpen;
@@ -372,6 +371,11 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
       for (int p : Ui.lastPlayed(this)) {
         if (p >= 0 && p < playlist.size()) played.add(p);
       }
+    } else if (in.getIntExtra("nasil", MusicService.AS_SET) == MusicService.SHUFFLED) {
+      // "Karışık çal" on the video side: shuffle on, from a random video.
+      shuffle = true;
+      Ui.setFlag(this, "karistir", true);
+      index = random.nextInt(playlist.size());
     }
     if (!(resume && restoreOrder())) buildOrder();
     open(index, orderPos);
@@ -384,8 +388,10 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     if (in.getLongArrayExtra("ids") == null) return in;
     long[] ids = Ui.lastIds(this);
     if (ids.length == 0) return in;
-    return new Intent(in).putExtra("ids", ids).putExtra("index", Ui.lastIndex(this))
+    Intent last = new Intent(in).putExtra("ids", ids).putExtra("index", Ui.lastIndex(this))
         .putExtra("name", Ui.lastName(this)).putExtra("devam", true);
+    last.removeExtra("nasil");   // a "Karışık çal" start is not drawn again: it continues
+    return last;
   }
 
   private boolean sameListAsLastTime() {
@@ -556,6 +562,113 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     for (int k = 0; k < order.length; k++) order[k] = rest.get(k);
     nextRound = null;
     open(picked, at);
+  }
+
+  // --- a video renamed or deleted from the list panel ("•••") -------------------
+
+  private void manageInList(VideoStore.Video v) {
+    panelTouched();
+    Dosya.manageInList(this, v, new Dosya.InList() {
+      @Override public void renamed(VideoStore.Video now) { onRenamed(v, now); }
+      @Override public void deleted() { onDeleted(v); }
+    });
+  }
+
+  /**
+   * `old` got a new name; `now` is the file under it. The list shows the new name;
+   * the playing video starts again from the top, under its new name (asked for).
+   */
+  private void onRenamed(VideoStore.Video old, VideoStore.Video now) {
+    int p = playlist.indexOf(old);
+    if (p < 0 || isDestroyed()) return;
+    playlist.set(p, now);
+    if (p == index) {
+      if (old.id >= 0) Ui.savePosition(this, old.id, 0, 0);
+      if (now.id >= 0) Ui.savePosition(this, now.id, 0, 0);
+      active.done = true;   // open() keeps no position for the old name
+      open(p, orderPos);
+      return;
+    }
+    if (incoming != null && incoming.listIndex == p) cancelIncoming();   // still the old file
+    preloadFailed = false;
+    saveList();
+    refreshPanel();
+  }
+
+  /**
+   * `old` was deleted from the card: it leaves the list. When it was playing,
+   * the next video plays in its place; at the end of a list that does not
+   * repeat the first video is shown, paused. Nothing left: the player closes.
+   */
+  private void onDeleted(VideoStore.Video old) {
+    int p = playlist.indexOf(old);
+    if (p < 0 || isDestroyed()) return;
+    boolean current = p == index;
+    playlist.remove(p);
+    int at = Sira.placeOf(order, p);
+    order = Sira.without(order, p);
+    Sira.shift(played, p);
+    nextRound = null;
+    if (at >= 0 && at < orderPos) orderPos--;
+    // The decks hold list indexes; the prepared next video may be the deleted one.
+    cancelIncoming();
+    preloadFailed = false;
+    if (playlist.isEmpty()) {
+      active.done = true;
+      active.pause();
+      Ui.saveSession(this, new long[0], 0, listName);   // no "En son çalınan" for a deleted video
+      Ui.saveOrder(this, new int[0], 0, played);
+      finish();
+      return;
+    }
+    if (!current) {
+      if (index > p) index--;
+      active.listIndex = index;
+      saveList();
+      updateCounter();
+      refreshPanel();
+      publishState();
+      return;
+    }
+    active.done = true;   // its position is not saved under the deleted file's id
+    if (orderPos >= order.length) {
+      // It was the last of the order: a new round with shuffle or repeat list, else the end.
+      if (!(shuffle || repeat == 1)) {
+        listEnded();
+        return;
+      }
+      index = -1;   // nothing to keep off the new round's first place
+      order = nextRound();
+      nextRound = null;
+      played.clear();
+      orderPos = 0;
+    }
+    open(order[orderPos], orderPos);
+  }
+
+  /**
+   * The list is over: playback stops, "Liste bitti" is shown and the first video
+   * of the list waits, paused. Play starts the list again from there.
+   */
+  private void listEnded() {
+    played.clear();
+    nextRound = null;
+    open(order[0], 0);
+    wantPlaying = false;
+    active.pause();
+    playButton.setKind(Icon.PLAY);
+    publishState();
+    showFlash("Liste bitti", 1500);
+  }
+
+  /** The list and the play order as they are now, for "Devam et". */
+  private void saveList() {
+    VideoStore.Video v = active.video;
+    if (v == null || v.id < 0) return;
+    long[] ids = new long[playlist.size()];
+    for (int k = 0; k < ids.length; k++) ids[k] = playlist.get(k).id;
+    Ui.saveSession(this, ids, index, listName);
+    Ui.saveOrder(this, order, orderPos, played);
   }
 
   // --- opening and the end of a video ---------------------------------------
@@ -748,11 +861,8 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
     // Remembered like Pulsar: the list, where in it, which folder.
     if (v.id >= 0) {
-      long[] ids = new long[playlist.size()];
-      for (int k = 0; k < ids.length; k++) ids[k] = playlist.get(k).id;
-      Ui.saveSession(this, ids, index, listName);
       played.add(index);
-      Ui.saveOrder(this, order, orderPos, played);
+      saveList();
     }
 
     cover = null;
@@ -772,7 +882,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
   }
 
   private void updateCounter() {
-    String s = order.length > 1 ? (orderPos + 1) + " / " + order.length : "";
+    String s = order.length > 1 ? Sira.place(orderPos, index, order.length, shuffle) : "";
     if (shuffle) s += "  🔀";
     if (repeat == 1) s += "  🔁";
     if (repeat == 2) s += "  🔂";
@@ -838,7 +948,12 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
   private void next() {
     int n = nextIndex(true);
-    if (n < 0) return;
+    if (n < 0) {
+      // The last video, no repeat or shuffle: the list is over (asked for).
+      markWatched(active);
+      listEnded();
+      return;
+    }
     markWatched(active);
     commitNext(true);
     open(n, orderPos);
@@ -1098,20 +1213,23 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     bottom.setPadding(p, p, p, p);
     timeNow = Ui.text(this, "0:00", 15, Ui.TEXT, true);
     bottom.addView(timeNow);
-    seek = new SeekBar(this);
-    seek.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
-    seek.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.ACCENT));
-    seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-      @Override public void onProgressChanged(SeekBar s, int v, boolean user) {
-        if (user) timeNow.setText(Ui.clock(v));
-      }
-      @Override public void onStartTrackingTouch(SeekBar s) {
+    // As in the music (asked for): held, the line grows thick and follows the
+    // finger; let go, the video continues from there and the line thins again.
+    seek = new Cubuk(this);
+    seek.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+    seek.setListener(new Cubuk.Listener() {
+      @Override public void onDrag(long at) {
         dragging = true;
         ui.removeCallbacks(hide);
+        timeNow.setText(Ui.clock(at));
       }
-      @Override public void onStopTrackingTouch(SeekBar s) {
+      @Override public void onRelease(long at) {
         dragging = false;
-        seekTo(s.getProgress());
+        seekTo(at);
+        scheduleHide();
+      }
+      @Override public void onCancel() {
+        dragging = false;
         scheduleHide();
       }
     });
@@ -1467,6 +1585,8 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
         Ui.rounded(r.root, i == orderPos ? Ui.ACCENT_DIM : 0x00000000, 10);
         r.root.setAlpha(i < orderPos ? 0.55f : 1f);   // already played in this round
         Thumbs.load(PlayerActivity.this, v, r.thumb);
+        // "•••" at the top right: new name or delete, also for the video playing.
+        r.more.setOnClickListener(x -> manageInList(v));
         return r.root;
       }
     };
@@ -1483,6 +1603,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
     final ImageView thumb = new ImageView(PlayerActivity.this);
     final TextView title = Ui.text(PlayerActivity.this, "", 14, Ui.TEXT, true);
     final TextView sub = Ui.text(PlayerActivity.this, "", 12, Ui.SUBTEXT, false);
+    final TextView more = Ui.text(PlayerActivity.this, "", 14, Ui.TEXT, true);
 
     Row() {
       int p = Ui.dp(PlayerActivity.this, 6);
@@ -1501,6 +1622,13 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
       texts.addView(title);
       texts.addView(sub);
       root.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+      // Top right of the row, as the song rows' (MusicActivity.inListMenu).
+      more.setText("•••");
+      more.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+      int edge = Ui.dp(PlayerActivity.this, 40);
+      LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(edge, edge);
+      mp.gravity = Gravity.TOP;
+      root.addView(more, mp);
       root.setTag(this);
     }
   }

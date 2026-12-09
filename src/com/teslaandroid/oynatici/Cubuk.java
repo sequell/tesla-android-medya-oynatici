@@ -17,6 +17,7 @@ final class Cubuk extends View {
   interface Listener {
     void onDrag(long at);      // the finger moved: show the target
     void onRelease(long at);   // let go: play from here
+    default void onCancel() {} // taken away (the system cancelled the touch): no seek
   }
 
   private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -96,6 +97,7 @@ final class Cubuk extends View {
       case MotionEvent.ACTION_CANCEL:
         held = false;
         grow(false);
+        if (listener != null) listener.onCancel();
         return true;
       default:
         return true;

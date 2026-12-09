@@ -695,7 +695,11 @@ public class MusicService extends Service implements Oturum.Owner {
 
   void next() {
     int n = sira.next(true);
-    if (n < 0) return;
+    if (n < 0) {
+      // The last song, no repeat or shuffle: the list is over (asked for).
+      listEnded();
+      return;
+    }
     sira.commitNext(true);
     open(0);
   }
@@ -715,6 +719,104 @@ public class MusicService extends Service implements Oturum.Owner {
     if (i == sira.pos || i < 0 || i >= sira.order.length) return;
     sira.pick(i);
     open(0);
+  }
+
+  // --- a song renamed or deleted from the list panel ("•••") --------------------------
+
+  /**
+   * `old` got a new name; `now` is the file under it. The list shows the new name;
+   * the playing song starts again from the top, under its new name (asked for).
+   */
+  void renamed(VideoStore.Video old, VideoStore.Video now) {
+    int p = playlist.indexOf(old);
+    if (p < 0) return;
+    playlist.set(p, now);
+    if (p == sira.index) {
+      if (old.id >= 0) Ui.saveSongPosition(this, old.id, 0);
+      active.done = true;   // nothing kept for the old name's position
+      open(0);
+      return;
+    }
+    if (incoming != null && incoming.listIndex == p) cancelIncoming();   // still the old file
+    preloadFailed = false;
+    saveList();
+    changed();
+  }
+
+  /**
+   * `old` was deleted from the card: it leaves the list. When it was playing,
+   * the next song plays in its place; at the end of a list that does not repeat
+   * the first song is shown, paused.
+   */
+  void deleted(VideoStore.Video old) {
+    int p = playlist.indexOf(old);
+    if (p < 0) return;
+    playlist.remove(p);
+    int what = sira.remove(p);
+    // The decks hold list indexes; the prepared next song may be the deleted one.
+    cancelIncoming();
+    preloadFailed = false;
+    if (what == Sira.EMPTY) {
+      // stopEverything() pauses only a list that has songs: this one is empty now.
+      active.done = true;
+      active.pause();
+      stopEverything();
+      return;
+    }
+    if (what == Sira.OTHER) {
+      if (active.listIndex > p) active.listIndex--;
+      saveList();
+      publishState();
+      changed();
+      return;
+    }
+    active.done = true;   // its position is not saved under the deleted file's id
+    if (what == Sira.ENDED) {
+      listEnded();
+      return;
+    }
+    open(0);
+  }
+
+  private boolean endedNotice;   // "Liste bitti" for the music screen, during one changed()
+
+  /**
+   * The list is over: the music stops, the first song of the list waits, paused,
+   * and "Liste bitti" is shown: on the music screen when it is open, else as a
+   * toast. Play starts the list again from there.
+   */
+  private void listEnded() {
+    active.done = true;   // the last song is not resumed where it was skipped
+    if (active.song != null) Ui.saveSongPosition(this, active.song.id, 0);
+    sira.toStart();
+    open(0);
+    wantPlaying = false;
+    active.pause();
+    publishState();
+    boolean screen = false;
+    for (Listener l : LISTENERS) if (l instanceof MusicActivity) screen = true;
+    if (!screen) Toast.makeText(this, "Liste bitti", Toast.LENGTH_SHORT).show();
+    // Read by the screen inside changed() (listeners are called right here), then dropped.
+    endedNotice = screen;
+    changed();
+    endedNotice = false;
+  }
+
+  /** True once after the list ended: the screen shows it. */
+  boolean takeListEnded() {
+    boolean was = endedNotice;
+    endedNotice = false;
+    return was;
+  }
+
+  /** The list and the play order as they are now, for "Devam et". */
+  private void saveList() {
+    VideoStore.Video v = active.song;
+    if (v == null || v.id < 0) return;
+    long[] ids = new long[playlist.size()];
+    for (int k = 0; k < ids.length; k++) ids[k] = playlist.get(k).id;
+    Ui.saveSession(this, Ui.MUSIC, ids, sira.index, listName);
+    Ui.saveOrder(this, Ui.MUSIC, sira.order, sira.pos, sira.played);
   }
 
   /**

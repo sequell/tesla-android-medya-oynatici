@@ -12,20 +12,26 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 
 ### Video
 
-- **Kitaplık:** **Klasörler** başlığı altında klasörler (yanında klasör sayısı), klasörün içinde videolar. Her videoda süre rozeti ve izlenen kısmı gösteren çizgi var.
+- **Karışık çal:** açılış ekranında **🔀 Karışık çal** bütün klasörlerdeki videoları karışık sırayla, rastgele bir videodan başlatır (müzikteki gibi).
+- **Kitaplık:** başlıktaki **📁 Klasörler | 🎬 Tüm videolar** seçicisiyle iki görünüm arasında geçilir; seçim hatırlanır (müzik tarafının seçiminden ayrı).
+  - **Klasörler:** klasörler (yanında klasör sayısı), klasörün içinde videolar.
+  - **Tüm videolar:** bütün klasörlerdeki videolar ada göre (Türkçe alfabe sırası); yanında toplam video sayısı yazar. Bir videoya basınca liste o videodan başlayarak sırayla oynar. Her videoda süre rozeti ve izlenen kısmı gösteren çizgi var.
 - **Arama:** üstteki **🔍 Ara** tuşu bir arama kutusu açar. Video sekmesinde bütün klasörlerdeki videolarda video adı ve klasör adına göre arar; yazdıkça sonuçlar süzülür. Birden çok kelime herhangi bir sırada eşleşir; Türkçe harfler sade hâlleriyle de bulunur ("sarki", "Şarkı"yı bulur). Bir sonuca basınca sonuç listesi o videodan başlayarak oynar. ✕ önce yazıyı siler, ikinci basışta aramayı kapatır; geri tuşu da kapatır.
-- **Görünüm:** sağ üstteki **Görünüm** düğmesi sırayla **Küçük / Orta / Büyük / Liste** arasında geçer. İlk üçü küçük resimli ızgara, **Liste** yukarıdan aşağı satırlar (solda resim, ortada ad, sağda ⋮). Ayar tektir; video, müzik, klasörler, klasör içleri ve Tüm şarkılar aynı görünümü kullanır.
+- **Görünüm:** sağ üstteki **Görünüm** düğmesi sırayla **Küçük / Orta / Büyük / Liste** arasında geçer. İlk üçü küçük resimli ızgara, **Liste** yukarıdan aşağı satırlar (solda resim, ortada ad, sağda ⋮). Ayar tektir; video, müzik, klasörler, klasör içleri, Tüm şarkılar ve Tüm videolar aynı görünümü kullanır.
 - **Dosya yönetimi:** videonun ⋮ düğmesi ya da basılı tutma ile **Adını değiştir** ve **Sil**. Silmeden önce **"Video silinsin mi?"** diye sorulur.
 - **Klasör silme:** klasöre basılı tutunca seçilir, başka klasörler dokunarak eklenir. Üstteki çubukta **🗑 Sil** önce klasör adlarını ve silinecek dosya sayısını gösterip onay ister. Klasör boşalırsa kendisi de kaldırılır; içinde başka dosyalar kalırsa klasör durur ve bu söylenir.
 - **Hafıza:** her videonun kaldığı yer 5 saniyede bir ve her duraklatmada kaydedilir. Son liste, listedeki yer, karışık sıra ve o turda çalınanlar da saklanır. Video sekmesinin altındaki **En son çalınan** şeridi (önizleme resmi, ad, kalınan süre, liste sırası) tek dokunuşla kaldığın yerden sürdürür.
 - **Kesintiden sonra devam:** Android oynatıcı ekranını kapatıp yeniden kurarsa (ör. Tesla'da ses Bluetooth'a alınıp tarayıcıya geri verildiğinde) video, ekranın ilk açıldığı videoya dönmez; en son çalan videodan, kaldığı saniyeden ve aynı karışık sıradan devam eder. Giriş cihazı, klavye ve gece modu değişikliklerinde ekran zaten yeniden kurulmaz, video takılmadan sürer.
-- **Oynatma:** oynat/duraklat, ±10 sn, önceki/sonraki ve sarma çubuğu. Tuşlar araç ekranında rahat dokunulacak büyüklükte, beyaz çizim ikonlar. Hız 0,5x ile 2x arasında.
+- **Oynatma:** oynat/duraklat, ±10 sn, önceki/sonraki ve sarma çubuğu. Sarma çubuğu müzikteki gibidir: parmakla tutulunca kalınlaşır ve parmağı izler, bırakılan yerden oynar ve tekrar incelir. Tuşlar araç ekranında rahat dokunulacak büyüklükte, beyaz çizim ikonlar. Hız 0,5x ile 2x arasında.
+- **Sayaç:** üstte kaçıncı video olduğu yazar (**190 / 504**). Karışık oynarken önce bu turda kaçıncı oynatılan olduğu, parantez içinde de videonun listedeki yeri yazar: **23 (190/504)**.
+- **Liste sonu:** listenin son videosundayken **sonraki**ye basılırsa (karıştırma ve tekrar kapalıyken) oynatma durur, **Liste bitti** yazar ve listenin ilk videosu duraklatılmış olarak gelir.
 - **Dokunma hareketleri:**
   - Yatay kaydırma ile sarma: hedef süre, atlama miktarı ve videonun bitmesine kalan süre görünür; parmağı bırakınca oraya gider. Ekranın tam genişliği videonun tamamı kadardır (en az 3, en fazla 30 dakika).
   - Dikey kaydırma ile ses.
   - Kenarlara çift dokunuş ±10 sn sarar, ortaya çift dokunuş oynatır/duraklatır.
   - Kilit tuşu dokunuşları kapatır.
 - **Liste paneli:** sağ kenardan kaydırarak açılır ve ekranın üçte biri genişliğindedir. 30 saniye ekrana dokunulmazsa kendiliğinden kapanır. Şimdi çalan ve sıradaki videolar işaretlidir.
+  - **••• (her satırın sağ üstünde):** **Adını değiştir** ve **Sil**. Çalan videonun adı değişirse video yeni adıyla baştan başlar. Silmeden önce sorulur; video karttan silinir ve listeden çıkar. Çalan video silinirse sıradaki başlar. Listenin sonundaysa ve tekrar kapalıysa ilk video duraklatılmış olarak gelir; liste boşalırsa oynatıcı kapanır.
   - **Karıştır:** sürekli karıştırır ve bir turda aynı video iki kez gelmez.
   - **Tekrar:** Kapalı / Liste / Tek.
   - **Baş/son 10 sn atla.**
@@ -43,7 +49,8 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
   - Her iki görünüm de klasör içleri de **Görünüm** ayarına uyar: Küçük / Orta / Büyük kare kapaklı kartlar, **Liste** satırlar.
   - **Şarkı adı dosya adıdır** (uzantısız). Altındaki satırda sanatçı görünür: dosya adındaki " - " işaretinden önceki kısım, yoksa dosyanın etiketi. Kapakta süre ve kaldığı yeri gösteren ince çizgi var; çalan şarkı yeşil ve **▶ Şimdi çalıyor** yazılı. Kapağı olmayan şarkıda ♪ görünür.
 - **Arama:** **🔍 Ara** müzik sekmesinde bütün şarkılarda şarkı adı, sanatçı, albüm ve klasör adına göre arar. Video ve müzik aramaları birbirinden ayrıdır: sekme değiştirince her sekmenin kendi araması geri gelir. Sonuca basınca sonuç listesi o şarkıdan başlayarak sırayla çalar.
-- **Dosya yönetimi:** şarkının ⋮ düğmesi ya da basılı tutma ile **Adını değiştir** ve **Sil** (önce **"Şarkı silinsin mi?"** diye sorulur). Çalan şarkı silinemez. Klasörler de video tarafındaki gibi seçilip silinebilir; çalan şarkı seçilen klasördeyse silme başlamaz.
+- **Klasör içinde arama:** video ve müzik klasörlerinin üst çubuğunda da **🔍 Ara** var ve yalnızca açık klasörde arar (videoda ad; müzikte ad, sanatçı, albüm). Yanında kaç sonuç olduğu yazar (ör. **3 / 25 şarkı**). Arama açıkken bir sonuca basmak, **▶ Sırayla çal** ve **🔀 Karışık başlat** yalnızca bulunanları çalar. ✕ ya da geri tuşu aramayı kapatıp klasörün tamamını geri getirir.
+- **Dosya yönetimi:** şarkının ⋮ düğmesi ya da basılı tutma ile **Adını değiştir** ve **Sil** (önce **"Şarkı silinsin mi?"** diye sorulur). Kitaplıkta çalan şarkı silinemez; çalma listesi panelindeki **•••** ile silinebilir (oynatıcı sıradakine geçer). Klasörler de video tarafındaki gibi seçilip silinebilir; çalan şarkı seçilen klasördeyse silme başlamaz.
 - **Başlatma:**
   - Klasörün içinde **▶ Sırayla çal** ve **🔀 Karışık başlat** (daha önce çalınmamış rastgele bir şarkıdan başlar).
   - Açılış ekranında **🔀 Karışık çal** (tüm şarkılar).
@@ -51,17 +58,19 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 - **Arka planda çalma:** müzik bir ön plan hizmetinde çalar; ekrandan çıkınca ya da başka bir uygulama açılınca durmaz.
 - **Çalma ekranı:**
   - Büyük kapak, şarkı adı, sanatçı ve albüm. Geniş ekranda kapak yanda, dar ekranda üstte durur. Basık ekranda (araç ekranı) yazılar kesilmeden sığar, tuşların boyu kalan yere göre ayarlanır.
-  - Kaçıncı şarkı olduğu görünür: **Şarkı 3 / 25** (klasörde, seçilen klasörlerde ve tüm şarkılarda).
+  - Kaçıncı şarkı olduğu görünür: **Şarkı 3 / 25** (klasörde, seçilen klasörlerde ve tüm şarkılarda). Karışık çalarken önce bu turda kaçıncı çalınan olduğu, parantez içinde de şarkının listedeki (ada göre) yeri yazar: **Şarkı 23 (190/504)**. Video oynatıcının sayacı, alt çubuk ve "En son çalınan" şeridi de aynı biçimi kullanır.
   - Winamp tarzı **frekans çubukları** şarkıyla birlikte oynar; mikrofon izni gerekmez. Şarkı arka planda parça parça taranır: çubuklar şarkının bütünü beklenmeden, çalan yerden birkaç saniye içinde başlar; kaldığı yerden devam edilen şarkıda da öyle. Tarama sonucu saklanır. Basık ekranda çubuklar kapağın üstünde durur.
   - Büyük tuşlar: önceki, −10 sn, oynat/duraklat, +10 sn, sonraki.
   - **İlerleme çubuğu:** parmakla tutulunca kalınlaşır ve parmağı izler; bırakılan yerden çalar ve tekrar incelir.
+  - **Liste sonu:** son şarkıdayken **sonraki**ye basılırsa (karıştırma ve tekrar kapalıyken) müzik durur, **Liste bitti** yazar ve listenin ilk şarkısı duraklatılmış olarak gelir.
   - **Elle sarma:** ekranda yatay kaydırınca hedef süre, atlama miktarı ve kalan süre görünür; parmak kalkınca oraya gider.
-- **Liste paneli:** sağ kenardan kaydırarak ya da **☰ Liste** tuşuyla açılır, ekranın tam üçte biri genişliğindedir. 30 saniye ekrana dokunulmazsa kendiliğinden kapanır. Şimdi çalan, sıradaki ve çalınmış şarkılar işaretlidir; dokunulan şarkı çalar.
+- **Liste paneli:** sağ kenardan kaydırarak ya da **☰ Liste** tuşuyla açılır, ekranın tam üçte biri genişliğindedir. Tuşları video panelindekiyle aynı boydadır. 30 saniye ekrana dokunulmazsa kendiliğinden kapanır. Şimdi çalan, sıradaki ve çalınmış şarkılar işaretlidir; dokunulan şarkı çalar.
   - **Karıştır:** her basışta kalan şarkıları yeniden karıştırır; bir turda aynı şarkı iki kez gelmez. **Sırayla** listenin kendi sırasına döner.
   - **Tekrar:** Kapalı / Liste / Tek.
   - **Mix geçiş:** iki oynatıcıyla 4 saniyelik ses geçişi.
   - **Baş/son 10 sn atla** (40 saniyeden kısa şarkılar baştan sona çalar).
   - **Sessizi atla:** şarkının başındaki (0,5 sn'den uzun), ortasındaki (2 sn'den uzun) ve sonundaki sessizlik atlanır. Her şarkı bir kez taranır, sonuç saklanır; 20 dakikadan uzun dosyalar taranmaz.
+  - **••• (her satırın sağ üstünde):** **Adını değiştir** ve **Sil**, çalan şarkı için de. Çalan şarkının adı değişirse şarkı yeni adıyla baştan başlar. Silmeden önce sorulur; şarkı karttan silinir ve listeden çıkar. Çalan şarkı silinirse sıradaki başlar.
   - **Çalınanlar:** çalınan şarkılar, aynı liste yeniden açılsa da **Temizle**'ye basılana kadar (ya da her şarkı çalınana kadar) kayıtlı kalır; karıştırma onları getirmez.
 - **Alt çubuk:** müzik çalarken kitaplık ekranlarının altında kapak, şarkı adı, sıra (3 / 25), oynat/duraklat ve sonraki tuşu görünür. Kapağın üstünde 3 küçük çubuk rastgele inip kalkar ve şarkının çaldığını gösterir; müzik duraklayınca kaybolur. Uygulama kapanmışsa ya da müzik durmuşsa yarım kalan şarkı burada **Kaldığın yerden devam** olarak çıkar; tek dokunuşla sürer.
 - **Her sekmenin kendi şeridi:** Müzik sekmesinin altında son şarkı, Video sekmesinin altında son video durur; birini başlatmak ötekinin şeridini silmez. Video sekmesindeyken müzik çalıyorsa alt kısım ikiye bölünür: solda **En son çalınan** (son video), sağda **Şuan çalan** (müzik). Sol tarafa basılırsa müzik durur ve video başlar; videodan çıkınca müzik durmuş kalır.
@@ -113,8 +122,9 @@ sh build.sh kur                                 # derler ve adb ile kurar
 
 | Dosya | Görev |
 |---|---|
-| `MainActivity.java` | Açılış ekranı: Video / Müzik seçici, Klasörler / Tüm şarkılar, arama, En son çalınan şeridi, çoklu klasör seçimi (çal / sil), karışık çal |
-| `FolderActivity.java` | Klasördeki videolar ya da şarkılar (Görünüm'e göre kart ya da satır; Sırayla çal / Karışık başlat) |
+| `MainActivity.java` | Açılış ekranı: Video / Müzik seçici, Klasörler / Tüm şarkılar / Tüm videolar, arama, En son çalınan şeridi, çoklu klasör seçimi (çal / sil), karışık çal |
+| `FolderActivity.java` | Klasördeki videolar ya da şarkılar (Görünüm'e göre kart ya da satır; Sırayla çal / Karışık başlat; klasör içinde arama) |
+| `Arama.java` | Ortak arama: 🔍 Ara tuşu, arama kutusu ve Türkçe harfsiz eşleştirme |
 | `Dosya.java` | Dosya yönetimi: adını değiştir, sil (onaylı), klasör silme, erişim izni |
 | `PlayerActivity.java` | Video oynatıcı, medya oturumu, mix, panel, hareketler |
 | `MusicService.java` | Müzik çalar: ön plan hizmeti, medya oturumu, mix, atlamalar, bildirim |
@@ -144,8 +154,13 @@ An open-source Android video and music player for [Tesla Android](https://teslaa
 
 Features:
 - Remembered positions, playlist and shuffle order; when Android rebuilds the player screen (e.g. the car's audio switched to Bluetooth and back) the video continues from the last one played, not the one the screen was first opened with
-- Search: one for videos and one for songs (name, artist, album, folder), each kept separately; any word order, and Turkish letters also match their plain form
-- Continuous shuffle that does not repeat a video within a round
+- Search: one for videos and one for songs (name, artist, album, folder), each kept separately, and inside each folder; any word order, and Turkish letters also match their plain form
+- Continuous shuffle that does not repeat a video within a round; "Karışık çal" shuffles every video (or song) from a random one
+- Folders / all videos (and folders / all songs) views, with the total count
+- Rename or delete straight from the play list panel ("•••"), also the item playing: a renamed item restarts under its new name, a deleted one is skipped to the next
+- "Next" on the last item of a list that does not repeat stops, says "Liste bitti" and shows the first item paused
+- Shuffled counter "23 (190/504)": played this round, then the place in the list
+- Progress line that grows thick while held, for videos and songs
 - Repeat off / list / one
 - Optional intro/outro skip
 - Cross-fade ("mix") between videos

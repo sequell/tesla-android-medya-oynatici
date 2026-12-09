@@ -141,11 +141,100 @@ final class Sira {
     return index;
   }
 
+  /**
+   * The place shown over the player (asked for, 9 Dec 2026). In order: "190 / 504".
+   * Shuffled: how many have played this round, then where the item is in the
+   * list itself (by name): "23 (190/504)". `pos` is the place in the play order,
+   * `index` in the list, both from 0.
+   */
+  static String place(int pos, int index, int n, boolean shuffled) {
+    if (!shuffled) return (pos + 1) + " / " + n;
+    return (pos + 1) + " (" + (index + 1) + "/" + n + ")";
+  }
+
+  /** The list is over: back to the first of the order, a new round (nothing played yet). */
+  void toStart() {
+    pos = 0;
+    index = order.length > 0 ? order[0] : -1;
+    played.clear();
+    nextRound = null;
+  }
+
   /** One step back in the order, or -1 at the start. */
   int previous() {
     if (pos == 0) return -1;
     pos--;
     index = order[pos];
     return index;
+  }
+
+  // --- an item deleted from the list (the list panel's "•••") -----------------------
+
+  /** What remove() did. */
+  static final int OTHER = 0, NEXT = 1, ENDED = 2, EMPTY = 3;
+
+  /**
+   * List index `p` was taken out of the list. OTHER: it was not the one playing
+   * (`index` and `pos` still point at the same item). NEXT: it was, and `index`
+   * is now the one that comes next in the order (a new round when it was the
+   * last and shuffle or repeat list is on). ENDED: it was the last with nothing
+   * after it; `index` is the first of the order, to be shown paused. EMPTY:
+   * nothing is left.
+   */
+  int remove(int p) {
+    int at = placeOf(order, p);
+    order = without(order, p);
+    shift(played, p);
+    size--;
+    nextRound = null;
+    if (at >= 0 && at < pos) pos--;
+    if (p != index) {
+      if (index > p) index--;
+      return OTHER;
+    }
+    if (size <= 0) {
+      index = -1;
+      pos = 0;
+      return EMPTY;
+    }
+    if (pos < order.length) {
+      index = order[pos];
+      return NEXT;
+    }
+    pos = 0;
+    if (shuffle || repeat == 1) {
+      index = -1;   // nothing to keep off the new round's first place
+      order = nextRound();
+      nextRound = null;
+      played.clear();
+      index = order[0];
+      return NEXT;
+    }
+    index = order[0];
+    return ENDED;
+  }
+
+  /** Where list index `p` is in `order`, or -1. */
+  static int placeOf(int[] order, int p) {
+    for (int k = 0; k < order.length; k++) if (order[k] == p) return k;
+    return -1;
+  }
+
+  /** `order` without list index `p`; the indexes after it are one lower. */
+  static int[] without(int[] order, int p) {
+    int n = 0;
+    for (int v : order) if (v != p) n++;
+    int[] out = new int[n];
+    int k = 0;
+    for (int v : order) if (v != p) out[k++] = v > p ? v - 1 : v;
+    return out;
+  }
+
+  /** The same for a set of list indexes (the played ones), in its order. */
+  static void shift(LinkedHashSet<Integer> set, int p) {
+    List<Integer> keep = new ArrayList<>();
+    for (int v : set) if (v != p) keep.add(v > p ? v - 1 : v);
+    set.clear();
+    set.addAll(keep);
   }
 }

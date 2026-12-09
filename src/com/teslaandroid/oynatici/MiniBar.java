@@ -156,7 +156,7 @@ final class MiniBar implements MusicService.Listener {
     dans.setPlaying(s.playing());
     title.setText(v.title);
     String by = MusicStore.byline(v);
-    String place = (s.sira.pos + 1) + " / " + s.sira.order.length;
+    String place = Sira.place(s.sira.pos, s.sira.index, s.sira.order.length, s.sira.shuffle);
     sub.setText(place + "  ·  " + (by.isEmpty() ? v.folder : by));
     play.setKind(s.playing() ? Icon.PAUSE : Icon.PLAY);
     if (v.id != shownSong || s.cover() != shownCover) {

@@ -23,9 +23,10 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
   private final List<VideoStore.Folder> folders = new ArrayList<>();
-  // Music, "Tüm şarkılar": every song, by file name, top to bottom.
+  // "Tüm şarkılar" / "Tüm videolar": every file of this side, by name, top to bottom.
+  // (Named for the songs, where it came first; the video side has it too.)
   private final List<VideoStore.Video> songs = new ArrayList<>();
-  private boolean allSongs;
+  private boolean allSongs;   // this side's switch is on "Tüm …"; each side remembers its own
   private GridView songList;   // cards or rows, as "Görünüm" is set, like the folders
   private TextView headTitle, headCount, foldersTab, songsTab, hint, shuffleAll;
   private LinearLayout musicViews;
@@ -47,9 +48,8 @@ public class MainActivity extends Activity {
   private boolean searching;
   private String videoQuery = "", musicQuery = "";
   private final List<VideoStore.Video> found = new ArrayList<>();
-  private LinearLayout searchBar;
-  private android.widget.EditText searchBox;
-  private TextView searchCount, searchButton;
+  private Arama.Bar search;
+  private TextView searchButton;
   private GridView results;
   private final BaseAdapter adapter = new BaseAdapter() {
     @Override public int getCount() { return folders.size(); }
@@ -91,15 +91,15 @@ public class MainActivity extends Activity {
       Cards.applySize(this, results);
       foundAdapter.notifyDataSetChanged();
     }));
-    allSongs = Ui.flag(this, Ui.MUSIC + "tum_sarkilar", false);
+    allSongs = Ui.flag(this, allKey(), false);
 
     empty = Ui.text(this, "", 16, Ui.SUBTEXT, false);
     empty.setGravity(Gravity.CENTER);
     empty.setPadding(0, Ui.dp(this, 40), 0, 0);
     root.addView(empty);
 
-    // The heading over the list. Video: "Klasörler" and how many. Music: the
-    // switch "Klasörler | Tüm şarkılar", how many, and "Karışık çal" for every song.
+    // The heading over the list: the switch "Klasörler | Tüm şarkılar" (video:
+    // "Tüm videolar"), how many, and "Karışık çal" for every song or video.
     actions = new LinearLayout(this);
     actions.setGravity(Gravity.CENTER_VERTICAL);
     int ap = Ui.dp(this, 10);
@@ -122,8 +122,11 @@ public class MainActivity extends Activity {
     hint.setSingleLine(true);
     hint.setEllipsize(android.text.TextUtils.TruncateAt.END);
     actions.addView(hint, new LinearLayout.LayoutParams(0, -2, 1));
-    shuffleAll = Cards.bigButton(this, "🔀  Karışık çal",
-        v -> playFolders(folders, MusicService.SHUFFLED, "Tüm şarkılar"));
+    // Both sides: every song, or every video, shuffled from a random one.
+    shuffleAll = Cards.bigButton(this, "🔀  Karışık çal", v -> {
+      if (music) playFolders(folders, MusicService.SHUFFLED, "Tüm şarkılar");
+      else playAllVideosShuffled();
+    });
     shuffleAll.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
     actions.addView(shuffleAll);
     root.addView(actions);
@@ -151,50 +154,12 @@ public class MainActivity extends Activity {
     chooseBar.addView(cancel, new LinearLayout.LayoutParams(-2, -2));
     root.addView(chooseBar);
 
-    searchBar = new LinearLayout(this);
-    searchBar.setGravity(Gravity.CENTER_VERTICAL);
-    searchBar.setPadding(ap, ap, ap, 0);
-    searchBox = new android.widget.EditText(this);
-    searchBox.setSingleLine(true);
-    searchBox.setTextSize(18);
-    searchBox.setTextColor(Ui.TEXT);
-    searchBox.setHintTextColor(Ui.SUBTEXT);
-    searchBox.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
-        | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-    searchBox.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-        | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-    searchBox.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
-    Ui.rounded(searchBox, Ui.CARD, 14);
-    searchBox.addTextChangedListener(new android.text.TextWatcher() {
-      @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) {}
-      @Override public void onTextChanged(CharSequence t, int a, int b, int c) {}
-      @Override public void afterTextChanged(android.text.Editable e) {
-        if (!searching) return;
-        if (music) musicQuery = e.toString(); else videoQuery = e.toString();
-        filter();
-      }
-    });
-    searchBox.setOnEditorActionListener((v, action, ev) -> {
-      keyboard(false);
-      return true;
-    });
-    searchBar.addView(searchBox, new LinearLayout.LayoutParams(0, -2, 1));
-    searchCount = Ui.text(this, "", 14, Ui.SUBTEXT, false);
-    searchCount.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 8), 0);
-    searchBar.addView(searchCount);
-    // Clears the words; with no words, closes the search.
-    TextView clear = Cards.bigButton(this, "✕", v -> {
-      if (searchBox.length() > 0) {
-        searchBox.setText("");
-        keyboard(true);
-      } else {
-        closeSearch();
-      }
-    });
-    clear.setPadding(Ui.dp(this, 18), Ui.dp(this, 10), Ui.dp(this, 18), Ui.dp(this, 10));
-    Ui.rounded(clear, Ui.CARD, 14);
-    searchBar.addView(clear, new LinearLayout.LayoutParams(-2, -2));
-    root.addView(searchBar);
+    search = new Arama.Bar(this, q -> {
+      if (!searching) return;
+      if (music) musicQuery = q; else videoQuery = q;
+      filter();
+    }, this::closeSearch);
+    root.addView(search.view);
 
     grid = Cards.grid(this);
     grid.setAdapter(adapter);
@@ -217,7 +182,7 @@ public class MainActivity extends Activity {
     songList = Cards.grid(this);
     songList.setFastScrollEnabled(true);   // 2800 songs: a handle to drag
     songList.setAdapter(songAdapter);
-    songList.setOnItemClickListener((p, v, i, id) -> playSongs(i));
+    songList.setOnItemClickListener((p, v, i, id) -> playAll(i));
     songList.setOnItemLongClickListener((p, v, i, id) -> {
       if (i < songs.size()) Dosya.manage(this, songs.get(i), this::reload);
       return true;
@@ -235,7 +200,7 @@ public class MainActivity extends Activity {
     // Scrolling the results puts the keyboard away, so more of them show.
     results.setOnScrollListener(new android.widget.AbsListView.OnScrollListener() {
       @Override public void onScrollStateChanged(android.widget.AbsListView v, int state) {
-        if (state != SCROLL_STATE_IDLE) keyboard(false);
+        if (state != SCROLL_STATE_IDLE) search.keyboard(false);
       }
       @Override public void onScroll(android.widget.AbsListView v, int a, int b, int c) {}
     });
@@ -284,18 +249,17 @@ public class MainActivity extends Activity {
   private void showActions() {
     actions.setVisibility(chosen.isEmpty() && !searching ? View.VISIBLE : View.GONE);
     chooseBar.setVisibility(!chosen.isEmpty() && !searching ? View.VISIBLE : View.GONE);
-    searchBar.setVisibility(searching ? View.VISIBLE : View.GONE);
+    search.view.setVisibility(searching ? View.VISIBLE : View.GONE);
     results.setVisibility(searching ? View.VISIBLE : View.GONE);
     styleSearchButton();
     choosePlay.setVisibility(music ? View.VISIBLE : View.GONE);
     chooseMixed.setVisibility(music ? View.VISIBLE : View.GONE);
-    boolean list = music && allSongs;
-    headTitle.setVisibility(music ? View.GONE : View.VISIBLE);
-    musicViews.setVisibility(music ? View.VISIBLE : View.GONE);
-    shuffleAll.setVisibility(music ? View.VISIBLE : View.GONE);
+    boolean list = allSongs;
+    headTitle.setVisibility(View.GONE);   // the switch says it on both sides now
+    shuffleAll.setVisibility(folders.isEmpty() ? View.GONE : View.VISIBLE);
     hint.setText(music ? "Birden çok klasör için basılı tutun" : "Silmek için klasöre basılı tutun");
     hint.setVisibility(!list ? View.VISIBLE : View.INVISIBLE);
-    headCount.setText(list ? songs.size() + " şarkı" : folders.size() + " klasör");
+    headCount.setText(list ? songs.size() + (music ? " şarkı" : " video") : folders.size() + " klasör");
     grid.setVisibility(list || searching ? View.GONE : View.VISIBLE);
     songList.setVisibility(list && !searching ? View.VISIBLE : View.GONE);
     styleViewTabs();
@@ -334,7 +298,26 @@ public class MainActivity extends Activity {
         .putExtra("ids", ids).putExtra("index", 0).putExtra("name", name).putExtra("nasil", how));
   }
 
-  // --- music: "Tüm şarkılar" -------------------------------------------------------
+  /**
+   * Video side's "Karışık çal": every video of every folder in the player, shuffle
+   * on, from a random one. The music stops (the player takes the card's session).
+   */
+  private void playAllVideosShuffled() {
+    List<VideoStore.Video> all = allVideos();
+    if (all.isEmpty()) return;
+    long[] ids = new long[all.size()];
+    for (int k = 0; k < ids.length; k++) ids[k] = all.get(k).id;
+    startActivity(new Intent(this, PlayerActivity.class)
+        .putExtra("ids", ids).putExtra("index", 0).putExtra("name", "Tüm videolar")
+        .putExtra("nasil", MusicService.SHUFFLED));
+  }
+
+  // --- "Tüm şarkılar" / "Tüm videolar" -----------------------------------------------
+
+  /** Each side remembers its own switch. */
+  private String allKey() {
+    return music ? Ui.MUSIC + "tum_sarkilar" : "tum_videolar";
+  }
 
   private final BaseAdapter songAdapter = new BaseAdapter() {
     @Override public int getCount() { return songs.size(); }
@@ -342,9 +325,10 @@ public class MainActivity extends Activity {
     @Override public long getItemId(int i) { return songs.get(i).id; }
 
     @Override public View getView(int i, View convert, ViewGroup parent) {
-      // A square cover card (Küçük / Orta / Büyük) or a row (Liste).
-      Cards.Holder h = Cards.get(MainActivity.this, convert, true);
+      // A square cover card (Küçük / Orta / Büyük) or a row (Liste); 16:9 for videos.
+      Cards.Holder h = Cards.get(MainActivity.this, convert, music);
       VideoStore.Video v = songs.get(i);
+      if (!music) return videoCard(h, v);
       MusicService s = MusicService.instance;
       boolean now = s != null && s.song() != null && s.song().id == v.id;
       h.title.setText(v.title);
@@ -363,14 +347,37 @@ public class MainActivity extends Activity {
     }
   };
 
-  /** Every song in the list's order, from `index`. */
-  private void playSongs(int index) {
+  /** A video of "Tüm videolar": its name, folder and size, length and the watched part. */
+  private View videoCard(Cards.Holder h, VideoStore.Video v) {
+    h.title.setText(v.title);
+    h.title.setTextColor(Ui.TEXT);
+    h.sub.setText(v.folder + "  ·  " + Ui.size(v.size));
+    h.sub.setTextColor(Ui.SUBTEXT);
+    // MediaStore's length; 0 for fragmented MP4 (read from the file only in the folder).
+    h.badge.setText(v.duration > 0 ? Ui.time(v.duration) : "");
+    h.badge.setVisibility(v.duration > 0 ? View.VISIBLE : View.GONE);
+    long at = Ui.position(this, v.id);
+    Cards.setProgress(h, v.duration > 0 ? (float) at / v.duration : 0);
+    Ui.rounded(h.root, Ui.CARD, 10);
+    Thumbs.load(this, v, h.thumb);
+    h.more.setVisibility(View.VISIBLE);
+    h.more.setOnClickListener(x -> Dosya.manage(this, v, this::reload));
+    return h.root;
+  }
+
+  /** Every song (or video) in the list's order, from `index`. */
+  private void playAll(int index) {
     if (index < 0 || index >= songs.size()) return;
     long[] ids = new long[songs.size()];
     for (int k = 0; k < ids.length; k++) ids[k] = songs.get(k).id;
-    startActivity(new Intent(this, MusicActivity.class)
-        .putExtra("ids", ids).putExtra("index", index).putExtra("name", "Tüm şarkılar")
-        .putExtra("nasil", MusicService.IN_ORDER));
+    if (music) {
+      startActivity(new Intent(this, MusicActivity.class)
+          .putExtra("ids", ids).putExtra("index", index).putExtra("name", "Tüm şarkılar")
+          .putExtra("nasil", MusicService.IN_ORDER));
+    } else {
+      startActivity(new Intent(this, PlayerActivity.class)
+          .putExtra("ids", ids).putExtra("index", index).putExtra("name", "Tüm videolar"));
+    }
   }
 
   private TextView viewTab(String label, boolean forSongs) {
@@ -380,7 +387,7 @@ public class MainActivity extends Activity {
     t.setOnClickListener(v -> {
       if (allSongs == forSongs) return;
       allSongs = forSongs;
-      Ui.setFlag(this, Ui.MUSIC + "tum_sarkilar", forSongs);
+      Ui.setFlag(this, allKey(), forSongs);
       chosen.clear();
       adapter.notifyDataSetChanged();
       showActions();
@@ -389,6 +396,7 @@ public class MainActivity extends Activity {
   }
 
   private void styleViewTabs() {
+    songsTab.setText(music ? "🎵  Tüm şarkılar" : "🎬  Tüm videolar");
     Ui.rounded(foldersTab, allSongs ? 0x00000000 : Ui.ACCENT_DIM, 17);
     Ui.rounded(songsTab, allSongs ? Ui.ACCENT_DIM : 0x00000000, 17);
     foldersTab.setTextColor(allSongs ? Ui.SUBTEXT : Ui.TEXT);
@@ -408,10 +416,7 @@ public class MainActivity extends Activity {
     pair.addView(videoTab);
     pair.addView(musicTab);
     box.addView(pair);
-    searchButton = Ui.text(this, "🔍  Ara", 15, Ui.ACCENT, true);
-    searchButton.setGravity(Gravity.CENTER);
-    searchButton.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
-    searchButton.setOnClickListener(v -> {
+    searchButton = Arama.button(this, v -> {
       if (searching) closeSearch(); else openSearch();
     });
     LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
@@ -444,9 +449,13 @@ public class MainActivity extends Activity {
     chosen.clear();
     if (searching) showQuery();
     found.clear();
-    searchCount.setText("");   // counted again when this side's files are read
+    search.count.setText("");   // counted again when this side's files are read
     foundAdapter.notifyDataSetChanged();
     results.setAdapter(foundAdapter);   // new cards: square for songs, wide for videos
+    allSongs = Ui.flag(this, allKey(), false);   // this side's own switch
+    songs.clear();
+    songAdapter.notifyDataSetChanged();
+    songList.setAdapter(songAdapter);   // new cards, as above
     showActions();
     folders.clear();
     resumeBox.removeAllViews();
@@ -516,7 +525,7 @@ public class MainActivity extends Activity {
         folders.addAll(list);
         adapter.notifyDataSetChanged();
         songs.clear();
-        if (forMusic) songs.addAll(allSongs(list));
+        songs.addAll(allSongs(list));   // "Tüm şarkılar" / "Tüm videolar"
         songAdapter.notifyDataSetChanged();
         filter(false);   // the same results, kept where they were scrolled to
         showActions();
@@ -573,43 +582,23 @@ public class MainActivity extends Activity {
     showQuery();
     showActions();
     filter();
-    searchBox.requestFocus();
-    keyboard(true);
+    search.open();
   }
 
   private void closeSearch() {
-    keyboard(false);
+    search.close();
     searching = false;
-    searchBox.clearFocus();
     showActions();
   }
 
-  /** This side's words in the box, the cursor at their end. */
+  /** This side's words in the box. */
   private void showQuery() {
-    String q = music ? musicQuery : videoQuery;
-    boolean was = searching;
-    searching = false;   // setText must not overwrite the other side's words
-    searchBox.setText(q);
-    searching = was;
-    searchBox.setSelection(q.length());
-    searchBox.setHint(music ? "Şarkı, sanatçı, albüm ya da klasör ara" : "Video ya da klasör ara");
-  }
-
-  private void keyboard(boolean show) {
-    android.view.inputmethod.InputMethodManager im =
-        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-    if (im == null) return;
-    if (show) {
-      searchBox.post(() -> im.showSoftInput(searchBox, 0));
-    } else {
-      im.hideSoftInputFromWindow(searchBox.getWindowToken(), 0);
-    }
+    search.set(music ? musicQuery : videoQuery,
+        music ? "Şarkı, sanatçı, albüm ya da klasör ara" : "Video ya da klasör ara");
   }
 
   private void styleSearchButton() {
-    if (searchButton == null) return;
-    Ui.rounded(searchButton, searching ? Ui.ACCENT_DIM : Ui.CARD, 18);
-    searchButton.setTextColor(searching ? Ui.TEXT : Ui.ACCENT);
+    if (searchButton != null) Arama.style(searchButton, searching);
   }
 
   /**
@@ -623,28 +612,15 @@ public class MainActivity extends Activity {
 
   private void filter(boolean top) {
     found.clear();
-    String q = fold(music ? musicQuery : videoQuery).trim();
-    if (searching && !q.isEmpty()) {
-      String[] words = q.split("\\s+");
-      List<VideoStore.Video> all = music ? songs : allVideos();
-      for (VideoStore.Video v : all) {
-        String hay = fold(v.title + " " + v.folder
-            + (music ? " " + v.artist + " " + v.album : ""));
-        boolean match = true;
-        for (String w : words) {
-          if (!hay.contains(w)) {
-            match = false;
-            break;
-          }
-        }
-        if (match) found.add(v);
+    String[] words = Arama.words(music ? musicQuery : videoQuery);
+    if (searching && words.length > 0) {
+      for (VideoStore.Video v : music ? songs : allVideos()) {
+        if (Arama.matches(words, Arama.textOf(v, true))) found.add(v);
       }
     }
     foundAdapter.notifyDataSetChanged();
     if (top) results.setSelection(0);
-    if (searchCount != null) {
-      searchCount.setText(q.isEmpty() ? "" : found.size() + (music ? " şarkı" : " video"));
-    }
+    search.count.setText(words.length == 0 ? "" : found.size() + (music ? " şarkı" : " video"));
   }
 
   /** Every video of every folder, by name (Turkish order). */
@@ -652,35 +628,10 @@ public class MainActivity extends Activity {
     return allSongs(folders);
   }
 
-  /** Lower case, Turkish letters to their plain form: "Şarkı Ç" → "sarki c". */
-  static String fold(String s) {
-    if (s == null) return "";
-    String l = s.toLowerCase(new java.util.Locale("tr", "TR"));
-    StringBuilder b = new StringBuilder(l.length());
-    for (int i = 0; i < l.length(); i++) {
-      char c = l.charAt(i);
-      switch (c) {
-        case 'ı': c = 'i'; break;
-        case 'ş': c = 's'; break;
-        case 'ç': c = 'c'; break;
-        case 'ğ': c = 'g'; break;
-        case 'ö': c = 'o'; break;
-        case 'ü': c = 'u'; break;
-        case 'â': c = 'a'; break;
-        case 'î': c = 'i'; break;
-        case 'û': c = 'u'; break;
-        case '_': case '-': case '.': c = ' '; break;
-        default: break;
-      }
-      b.append(c);
-    }
-    return b.toString();
-  }
-
   /** The results, from the one touched: songs in the music player, videos in the video player. */
   private void playFound(int index) {
     if (index < 0 || index >= found.size()) return;
-    keyboard(false);
+    search.keyboard(false);
     long[] ids = new long[found.size()];
     for (int k = 0; k < ids.length; k++) ids[k] = found.get(k).id;
     String q = (music ? musicQuery : videoQuery).trim();
@@ -743,16 +694,16 @@ public class MainActivity extends Activity {
     long at = Ui.position(this, v.id);
     String where = (at > 0 ? Ui.time(at) + " / " : "") + Ui.time(VideoStore.duration(this, v));
     String list = Ui.lastName(this, p);
-    // With shuffle the number is the place in the shuffled order, as in the player.
-    int shown = index + 1;
+    // As over the player: with shuffle, how many played, then the place in the list.
+    String shown = (index + 1) + "/" + last.size();
     int pos = Ui.lastOrderPos(this, p);
     int[] order = Ui.lastOrder(this, p);
     if (Ui.flag(this, p + "karistir", false) && order.length == last.size()
         && pos >= 0 && pos < order.length && order[pos] == index) {
-      shown = pos + 1;
+      shown = Sira.place(pos, index, last.size(), true);
     }
     TextView sub = Ui.text(this, "▶  " + where + "  ·  "
-        + (list.isEmpty() ? "" : list + "  ") + shown + "/" + last.size(), 12, Ui.SUBTEXT, false);
+        + (list.isEmpty() ? "" : list + "  ") + shown, 12, Ui.SUBTEXT, false);
     sub.setSingleLine(true);
     sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
     texts.addView(sub);
