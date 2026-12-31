@@ -18,7 +18,7 @@ import java.util.List;
  * this folder only; while words are typed only the matching files are shown, and
  * playing (a tap, or Sırayla / Karışık) plays what is shown.
  */
-public class FolderActivity extends Activity implements MusicService.Listener {
+public class FolderActivity extends Activity implements MusicService.Listener, Tarama.Listener {
   private final List<VideoStore.Video> all = new ArrayList<>();      // the whole folder
   private final List<VideoStore.Video> videos = new ArrayList<>();   // shown: all, or the matches
   private Arama.Bar search;
@@ -225,6 +225,7 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     }
     mini.start();
     MusicService.listen(this);
+    Tarama.listen(this);
     // Positions change while playing; the bars are refreshed on return.
     load();
   }
@@ -247,6 +248,11 @@ public class FolderActivity extends Activity implements MusicService.Listener {
     super.onPause();
     mini.stop();
     MusicService.unlisten(this);
+    Tarama.unlisten(this);
+  }
+
+  @Override public void onLibraryChanged() {
+    load();
   }
 
   @Override public void onMusicChanged() {

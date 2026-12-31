@@ -128,6 +128,12 @@ final class Dil {
     e("Şuan çalan", "Now playing");
     e("▶  Kaldığın yerden devam", "▶  Continue where you left off");
 
+    // The check at opening
+    e("Kitaplık güncellendi: %s", "Library updated: %s");
+    e("%s yeni", "%s new");
+    e("%s silinen", "%s deleted");
+    e("%s adı/yeri değişen", "%s renamed or moved");
+
     // Files
     e("Bu dosya yönetilemiyor.", "This file cannot be managed.");
     e("✏  Adını değiştir", "✏  Rename");

@@ -257,6 +257,14 @@ public class MusicService extends Service implements Oturum.Owner {
     super.onDestroy();
   }
 
+  /**
+   * The app was closed from the recent apps: the music ends with it, and the
+   * notification goes. Going to the home screen or another app is not this.
+   */
+  @Override public void onTaskRemoved(Intent root) {
+    stopEverything();
+  }
+
   /** The video player started: step aside completely. */
   @Override public void yieldSession() {
     stopEverything();

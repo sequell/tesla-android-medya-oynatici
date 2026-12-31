@@ -21,7 +21,7 @@ import java.util.List;
  * the bottom the way back in: the last video to continue, the music bar.
  * The side is remembered.
  */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements Tarama.Listener {
   private final List<VideoStore.Folder> folders = new ArrayList<>();
   // "Tüm şarkılar" / "Tüm videolar": every file of this side, by name, top to bottom.
   // (Named for the songs, where it came first; the video side has it too.)
@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
   private MiniBar mini;
   private boolean music;
   private int loads;   // a reload that finishes after a newer one is dropped
+  private boolean scanDue;   // opened afresh: the storage is checked once (Tarama)
   private boolean asked;   // permissions asked once per screen: a refusal does not loop
 
   // Search: "🔍 Ara" opens a box over the list; the video side searches every video,
@@ -79,6 +80,7 @@ public class MainActivity extends Activity {
     getWindow().setStatusBarColor(Ui.SURFACE);
     getWindow().setNavigationBarColor(Ui.BG);
     music = Ui.musicMode(this);
+    scanDue = saved == null || !Tarama.started;   // not when only built again (theme, rotation)
 
     LinearLayout root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
@@ -473,12 +475,20 @@ public class MainActivity extends Activity {
       return;
     }
     mini.start();
+    Tarama.listen(this);
     load();
   }
 
   @Override protected void onPause() {
     super.onPause();
     mini.stop();
+    Tarama.unlisten(this);
+  }
+
+  /** The check at opening found new, deleted, renamed or moved files. */
+  @Override public void onLibraryChanged() {
+    mini.start();   // the unfinished song may have a new name, or be gone
+    load();
   }
 
   private String permission() {
@@ -511,6 +521,11 @@ public class MainActivity extends Activity {
   }
 
   private void reload() {
+    // What is known is shown at once; the check runs behind it.
+    if (scanDue) {
+      scanDue = false;
+      Tarama.start(this);
+    }
     final boolean forMusic = music;
     final int load = ++loads;
     new Thread(() -> {

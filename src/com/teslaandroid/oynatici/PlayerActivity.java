@@ -263,8 +263,12 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
   // --- lifecycle ------------------------------------------------------------
 
+  /** Player screens alive (Tarama leaves the last list to them). Main thread only. */
+  static int open;
+
   @Override protected void onCreate(Bundle saved) {
     super.onCreate(saved);
+    open++;
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     shuffle = Ui.flag(this, "karistir", false);
     skipEdges = Ui.flag(this, "atla", false);
@@ -309,6 +313,7 @@ public class PlayerActivity extends Activity implements Oturum.Owner {
 
   @Override protected void onDestroy() {
     super.onDestroy();
+    open--;
     savePosition();
     ui.removeCallbacksAndMessages(null);
     deckA.release();

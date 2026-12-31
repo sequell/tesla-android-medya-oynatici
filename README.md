@@ -55,7 +55,7 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
   - Klasörün içinde **▶ Sırayla çal** ve **🔀 Karışık başlat** (daha önce çalınmamış rastgele bir şarkıdan başlar).
   - Açılış ekranında **🔀 Karışık çal** (tüm şarkılar).
   - Bir klasöre basılı tutunca seçim açılır; birden çok klasör seçilip birlikte sırayla ya da karışık çalınabilir, ya da silinebilir.
-- **Arka planda çalma:** müzik bir ön plan hizmetinde çalar; ekrandan çıkınca ya da başka bir uygulama açılınca durmaz.
+- **Arka planda çalma:** müzik bir ön plan hizmetinde çalar; ekrandan çıkınca ya da başka bir uygulama açılınca durmaz. Uygulama son uygulamalar ekranından kapatılınca müzik durur, kaldığı yer kaydedilir ve bildirim kalkar.
 - **Çalma ekranı:**
   - Büyük kapak, şarkı adı, sanatçı ve albüm. Geniş ekranda kapak yanda, dar ekranda üstte durur. Basık ekranda (araç ekranı) yazılar kesilmeden sığar, tuşların boyu kalan yere göre ayarlanır.
   - Kaçıncı şarkı olduğu görünür: **Şarkı 3 / 25** (klasörde, seçilen klasörlerde ve tüm şarkılarda). Karışık çalarken önce bu turda kaçıncı çalınan olduğu, parantez içinde de şarkının listedeki (ada göre) yeri yazar: **Şarkı 23 (190/504)**. Video oynatıcının sayacı, alt çubuk ve "En son çalınan" şeridi de aynı biçimi kullanır.
@@ -77,6 +77,12 @@ Asıl amacı, Android'in medya oturumunu (başlık, süre, anlık konum, oynuyor
 - **Hafıza:** son liste, listedeki yer, karışık sıra, çalınanlar ve çalan şarkının kaldığı yer saklanır. Müzik ayarları videonunkilerden ayrıdır.
 - **Medya oturumu:** başlık, sanatçı, albüm, süre, konum ve kapak yayınlanır; araçtan gelen komutlar doğrudan oynatıcıya gider.
 - **Tek oturum:** video ve müzik aynı anda çalmaz. Biri başlayınca öteki duraklar ve oturumunu kapatır, böylece aracın kartı hep çalanı gösterir.
+
+### Açılışta tarama (ortak)
+
+- Uygulama açılınca liste hemen gelir; arkada cihazın belleği, SD kart ve takılı USB bellekler yeniden taranır. Eklenen, silinen, adı değişen ve başka klasöre taşınan dosyalar bulunursa liste kendiliğinden yenilenir ve kısaca bildirilir (ör. **Kitaplık güncellendi: 3 yeni, 1 silinen**).
+- Uygulama dışında adı ya da yeri değişen dosyanın kaldığı yer ve son listedeki sırası korunur (dosya boyutu ve tarihinden tanınır). Silinen dosyalar son listeden çıkar.
+- Takılı olmayan kartın dosyaları silinmiş sayılmaz.
 
 ### Ekolayzır (ortak)
 
@@ -146,6 +152,7 @@ sh build.sh kur                                 # derler ve adb ile kurar
 | `Sira.java` | Müzik için çalma sırası: karıştır, tekrar ve çalınanlar |
 | `Oturum.java` | Video ile müzik arasında medya oturumu devri |
 | `VideoStore.java`, `MusicStore.java` | MediaStore sorguları |
+| `Tarama.java` | Açılışta tarama: yeni, silinen, adı/yeri değişen dosyalar; hafızayı yeni kayda taşır |
 | `Mp4Duration.java` | MP4 süresi: `mvhd` ve parçalı dosyalar için `moof`/`tfdt`/`trun` |
 | `Thumbs.java` | Küçük resimler ve albüm kapakları (arka planda, bellek önbellekli) |
 | `AyarlarActivity.java` | Ayarlar ekranı: dil, tema, hakkında (GitHub bağlantısı) |
@@ -180,6 +187,8 @@ Features:
 - Music screen with large buttons, "song 3 / 25", Winamp-style frequency bars (from a scan of the file that starts where the song plays, so they appear within seconds; no microphone permission), a progress line that thickens while held, and swipe to seek
 - Music library as folders or as one list of all songs; song names are the file names, with the artist below
 - View switch for every list: small / medium / large cards or a list
+- The storage is checked each time the app is opened: added, deleted, renamed and moved files are picked up, and a renamed or moved file keeps its position
+- Closing the app from the recent apps ends the music and removes its notification
 - Rename and delete songs and videos (with confirmation); delete chosen folders
 - Right-edge list panel (a third of the screen, closes itself after 30 s without a touch): reshuffle on every press, repeat, cross-fade, intro/outro skip, silence skip, and played songs kept until cleared
 - One equalizer shared by music and video: on/off (everything locked while off), presets from a drop-down list, bass and treble, vertical per-band sliders with zero in the middle
